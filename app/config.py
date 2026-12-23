@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
     openai_api_key: str = ""
+    hybrid_intent: bool = False
     mock_llm: bool = False
     redis_url: str = "redis://localhost:6379/0"
 
