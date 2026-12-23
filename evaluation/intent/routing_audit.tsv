@@ -1,0 +1,46 @@
+intent	text
+save	야간 버스표 26700원 결제
+save	출근길에 라떼 오천 원 썼어
+save	코인세탁방 6000원 사용했어
+save	이번 주 목요일 현장 실습 추가해 줄 수 있어?
+save	월요일 세 시 물리치료 적어줄 수 있어요?
+save	화분에 물 줘야겠다
+save	고양이 사료 주문하는 거 메모 부탁해
+save	형한테 짐 언제 뺄지 연락하기
+save	다음 학기 책 미리 사 두기
+save	반납일 하루 전에 알려줘
+save	원룸 관리인에게 누수 사진 전송하기
+save	세금 고지서 어디로 오는지 확인해 두기
+save	수업 끝나고 학생증 재발급받기
+save	지금 막 마트에서 오만 원 긁었어
+save	저녁 여섯 시에 비타민 알림 설정해줘
+query	내가 이번 달 문구류에 쓴 금액은?
+query	장학금 신청이 언제까지지
+query	지금까지 밀린 거 좀 보여줘
+query	지난 금요일 결제 건수 알려 줄 수 있어?
+query	책 사 두기 완료했지?
+query	내일 낮에 미팅 있어요？
+query	오늘 강아지 산책 기록이 남아 있나
+query	이틀 전에 돈 가장 많이 쓴 곳 어디야
+query	이번 주 수입이랑 지난 주 수입 비교해줘
+query	운동 일정 잡아둔 거 보여줄 수 있어?
+query	나 어제 상비약 샀어?
+query	정수기 대금 2만 원 냈어?
+query	최근에 예약한 날짜 찾아 주세요
+query	방금 적어 놓은 건 뭐지
+query	동호회 번개 몇 시쯤이야
+clarify	아까 그거 하나 더 저장해줘
+clarify	아까 거랑 동일하게 등록
+clarify	그걸 그대로 메모해줘
+clarify	저장하면 안 돼
+clarify	신청비는 적지 않았으면 해
+clarify	모임 등록 말고 기차표 기록해줘
+clarify	내일 병원 예약 지우고 다시 추가해줄 수 있어?
+clarify	수요일 연습을 목요일로 옮겨 줘
+clarify	심부름 목록 전부 비워줘
+clarify	내일 밤 영화 있어요
+clarify	주말에 야시장 있어
+clarify	한 번 더
+clarify	수요일 오후쯤
+clarify	기차값이랑
+clarify	그거 말고 저거
