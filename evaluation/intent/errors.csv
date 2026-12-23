@@ -1,0 +1,139 @@
+id,intent,category,ambiguous,text,V2,V3
+011,save,schedule,0,담주 회의 오전 9시에 있어,query,save
+012,save,schedule,0,저녁 6시 20분에 기차 예약돼 있어요,query,save
+013,save,schedule,0,내일 오전 11시에 은행 상담 있어!,query,save
+014,save,schedule,0,3월 5일에 동창회 있어,query,query
+015,save,schedule,0,토요일 낮에 가족 모임이 있어,query,query
+016,save,schedule,0,오늘 야근 일정 있어 기록해줘,query,query
+017,save,schedule,0,수요일 14시 회의실 예약돼있어,query,save
+018,save,schedule,0,낼밤8시헬스피티있어,query,save
+019,save,schedule,0,매주 화요일 7시에 수영 강습이 있어요,query,save
+020,save,schedule,0,일욜에 돌잔치 있어서 일정에 넣어줘,query,query
+021,save,schedule,0,오후 4시 발표 20분 전에 알려줘,query,save
+025,save,schedule,0,월요일 8시 운전 연수 1시간 전에 알려줘,query,save
+028,save,schedule,0,내일 18:30 공연 시작 삼십 분 전에 알려줘,query,query
+029,save,schedule,0,다음 주 토요일 세 시 약속 한 시간 전에 알려줘,query,query
+030,save,schedule,0,아침 9시 알바 까먹지 않게 미리 알려줘,query,query
+032,save,schedule,0,금욜 열두시 점심 미팅 잡아줄래?,save,query
+033,save,schedule,0,다다음 주 금요일 MT 일정 추가해 줄 수 있어?,query,query
+051,save,schedule,0,내일 4시에 총무팀 회의 잡아줘,query,query
+052,save,schedule,0,월요일 2시 어디서 만날지 정하는 회의 등록,query,query
+053,save,schedule,0,토요일 10시 많이 걷기 행사 일정 추가,query,query
+054,save,schedule,0,내일 1시 합계 검토 회의,query,query
+055,save,schedule,0,저녁 7시 모임 장소는 나중에 알려줘 일단 일정 등록,query,query
+058,save,schedule,1,낼 3시 회의 있어,query,save
+059,save,schedule,1,금요일 저녁엔 약속 있어요,query,query
+071,save,expense,0,오늘 총 25000원 썼어,query,save
+072,save,expense,0,마트 총 5만원 결제,query,save
+073,save,expense,0,점심 저녁 합계 23000원 기록,query,query
+074,save,expense,0,"회식비 총 132,000원 냈어",query,query
+075,save,expense,0,총 7500원 지출,query,save
+076,save,expense,0,식비 총2만천원 나감,query,query
+077,save,expense,0,주유 총 70000원 결제했어,query,query
+078,save,expense,0,관리비랑 전기세 총 18만원 지출,query,save
+079,save,expense,0,모임 총무한테 3만원 보냈어,query,query
+080,save,expense,0,커피 두잔 총 9800원 썼어,query,save
+091,save,expense,0,과일 13000원 쓴 거 적어줄래?,save,query
+092,save,expense,0,커피값 3800원 가계부에 넣어줄 수 있어?,query,query
+103,save,expense,0,신발 많이 할인해서 6만원에 삼,query,query
+107,save,expense,0,무슨 빵인지는 모르겠고 4500원 지출,save,query
+108,save,expense,0,친구가 알려줘서 산 책 17000원,query,query
+109,save,expense,0,밥값으로 많이 썼어 32000원 기록해,query,query
+110,save,expense,0,회사 앞 자주 가는 카페 5000원 나감,query,query
+112,save,expense,0,배달 16000원에 팁 2000원 총 18000원 기록,query,query
+131,save,todo,0,물 많이 마시는 습관 들이기,query,save
+132,save,todo,0,유튜브 적게 보기,query,save
+133,save,todo,0,스트레칭 자주 하기,query,save
+134,save,todo,0,부모님께 자주 연락하기,query,save
+135,save,todo,0,배달음식 적게 시키기,query,save
+136,save,todo,0,친구한테 언제 만날지 물어보기,query,query
+137,save,todo,0,AWS 비용 얼마인지 확인하기,query,query
+138,save,todo,0,어디서 공부할지 정하기,query,query
+139,save,todo,0,총 지출 내역 엑셀로 옮기기,query,query
+140,save,todo,0,면접 때 어떤 질문 나올지 정리하기,save,query
+151,save,todo,0,보고서 제출 할 일에 추가해줄래?,save,query
+152,save,todo,0,장볼 목록에 계란 적어 줄 수 있어?,query,query
+159,save,todo,0,알려줘야 할 공지 작성하기,query,query
+164,save,todo,0,카드값 합계 확인을 할 일로 등록,query,query
+168,save,todo,0,이메일 답장할 게 있어 할 일로 적어줘,query,query
+171,save,todo,0,먹고 싶은 거 뭐 있는지 물어보기,save,query
+172,save,todo,0,내가 몇 번 지원했는지 세어보기,query,query
+173,save,todo,0,여행 준비물 뭐가 있는지 정리하기,save,query
+175,save,todo,0,평균 수면 시간 계산하기,query,query
+183,query,schedule,0,오늘 일정 좀 보여줄래?,save,query
+184,query,schedule,0,금욜에 누구 만나기로 했지,save,save
+185,query,schedule,0,이번 달 치과 가는 날짜가 며칠이야,save,save
+188,query,schedule,0,내일 몇 시에 출발해야 돼?,save,query
+192,query,schedule,0,오눌저녁약속잇어?,save,query
+193,query,schedule,0,나 이번주 금욜 뭐 있더라,save,query
+194,query,schedule,0,이번주미팅몇개야,save,query
+195,query,schedule,0,담주 일정 알려 주라,save,save
+196,query,schedule,0,오늘 일정 쭉 읊어 봐,save,save
+197,query,schedule,0,토욜날 시간 비나,save,save
+198,query,schedule,0,오늘캘린더확인부탁,save,save
+199,query,schedule,0,모레 세미나 잡혀있나,save,save
+200,query,schedule,0,아까 넣은 예약 시간 좀,save,save
+202,query,schedule,0,내일 오전 10시에 미팅 있었나,save,save
+203,query,schedule,0,오후 4시 수업이 몇 분짜리야,save,save
+204,query,schedule,0,오늘 8시 약속 장소 알려 주세요,save,query
+205,query,schedule,0,12월 31일 19시 일정 좀 볼 수 있을까,save,query
+207,query,schedule,0,내일 2시 회의 맞지?,save,query
+208,query,schedule,0,수요일 6시에 시간 돼？,save,query
+210,query,schedule,0,3시 미팅 10분 전에 알림 오게 해놨어?,save,query
+211,query,schedule,0,가장 최근에 다녀온 병원 예약일 찾아줘,save,save
+213,query,schedule,0,올해 잡힌 약속 중 여행만 골라봐,save,save
+214,query,schedule,0,이번 주 겹치는 일정 있나요,save,query
+215,query,schedule,0,이번 달 남은 약속 개수는,save,save
+216,query,schedule,0,주말에 등록된 행사 목록 부탁해,save,save
+218,query,schedule,1,목요일 7시 미팅 있어,query,save
+219,query,schedule,1,내일 일정은,save,save
+220,query,schedule,1,이번 주 스케줄,save,save
+222,query,expense,0,어제 쓴 돈 보여 줘,save,query
+228,query,expense,0,이번 달 마트 지출만 모아줘,save,save
+230,query,expense,0,가장 최근 결제한 곳이 어디야,save,save
+232,query,expense,0,저번달지출내역좀,save,save
+235,query,expense,0,카드쓴거좀뽑아줘,save,save
+236,query,expense,0,오늘머삿지?,save,query
+237,query,expense,0,요번주식비몇마넌나옴,save,save
+239,query,expense,0,이번달 지출표 보자,save,save
+240,query,expense,0,현금쓴거알려주라,save,save
+241,query,expense,0,어제 18000원 쓴 데가 어디지,save,save
+242,query,expense,0,만원 넘는 지출 몇 건이야,save,query
+244,query,expense,0,나 어제 6천원짜리 커피 샀었어?,save,query
+245,query,expense,0,이번 달 교통비 5만원 넘었나,save,save
+246,query,expense,0,12일에 결제한 8천원 내역 찾아줘,save,save
+248,query,expense,0,3월하고 4월 지출 비교해줘,save,save
+249,query,expense,0,10만원 이상 결제한 목록은,save,save
+251,query,expense,0,지난달에 비해 지출 늘었니,save,save
+254,query,expense,0,이번 주 현금 지출 알고 싶어,save,query
+256,query,expense,0,올해 들어 가장 비싼 결제 내역 찾아봐,save,save
+257,query,expense,0,다음 달 고정비 말고 지난달 결제 기록 보여줄래,save,save
+258,query,expense,1,오늘 지출 목록,save,save
+260,query,expense,1,카드 내역 좀,save,save
+262,query,todo,0,아직 안 끝낸 거 뭐 있지,save,query
+265,query,todo,0,미완료 항목만 정리해 줘,save,query
+267,query,todo,0,내가 사야 한다고 적은 물건이 뭐였더라,save,save
+268,query,todo,0,지난주에 완료한 일만 보고 싶어,save,save
+270,query,todo,0,장보기 목록에 뭐가 있지?,save,query
+271,query,todo,0,할일목록띄워줘,save,save
+272,query,todo,0,오눌머해야돼,save,save
+273,query,todo,0,나뭐까먹은거없나,save,save
+274,query,todo,0,남은투두좀보여주셈,save,save
+275,query,todo,0,할거몇개남음,save,query
+276,query,todo,0,끝낸거머있지,save,save
+277,query,todo,0,이번주해야할꺼불러줘,save,save
+278,query,todo,0,아직안한일모지?,save,query
+279,query,todo,0,지금 할 거 알랴줘,save,save
+281,query,todo,0,보고서 제출 할 일로 넣었었나,save,save
+283,query,todo,0,어제 빨래하기 체크했어?,save,query
+284,query,todo,0,메일 보내기 완료로 돼 있니,save,query
+286,query,todo,0,운동 관련 할 일만 찾아 줘,save,save
+287,query,todo,0,이력서 고치기 목록에 있나,save,save
+288,query,todo,0,분리수거 벌써 끝냈나?,save,query
+290,query,todo,0,집에서 할 일은 어떤 게 남아 있지,save,query
+293,query,todo,0,못 끝낸 것 중 가장 오래된 거 찾아봐,save,save
+296,query,todo,0,포트폴리오 관련해서 뭐 하기로 했지,save,save
+297,query,todo,0,어제까지 끝내야 했던 거 목록 부탁,save,save
+298,query,todo,1,미완료 투두,save,save
+299,query,todo,1,장보기 리스트 좀,save,save
+300,query,todo,1,오늘 할 거,save,save
