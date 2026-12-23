@@ -1,17 +1,19 @@
-import json
+import re
+
 from sqlalchemy import text
 from openai import OpenAI
 from app.config import settings
 
 client = OpenAI(api_key=settings.openai_api_key) if settings.openai_api_key else None
 
-# 키워드 기반 의도 분류 (LLM 호출 없이 1ms 안에 판단)
-QUERY_KEYWORDS = [
-    "어때", "얼마", "알려줘", "뭐야", "있어", "정리해줘",
-    "요약해줘", "보여줘", "알고싶어", "궁금해", "뭐 했어",
-    "얼마나", "몇 번", "몇 개", "어디서", "언제", "어떻게",
-    "총", "합계", "평균", "많이", "적게", "자주"
-]
+# 시간 표현이 있는 일정 진술과 조회 질문을 구분한다.
+_CLOCK = re.compile(r"\d{1,2}시(?!간)(?:\d{1,2}분|반)?")
+_REMINDER = re.compile(r"(?:\d+|한|두|세)(?:분|시간)전에(?:알려줘|알림|알려주세요)$")
+_QUERY = re.compile(
+    r"어때|얼마|알려줘|알려주세요|뭐야|뭐가?있|정리해줘|요약해줘|보여줘|"
+    r"알고싶어|궁금해|뭐했어|몇(?:번|개|시|건|원)|어디서|언제|어떻게|"
+    r"합계|평균|총|많이|적게|자주|무슨|어떤|있나요|있니|있을까"
+)
 
 RAG_PROMPT = """너는 사용자의 개인 비서야. 아래 데이터를 바탕으로 사용자의 질문에 친근하게 답변해.
 
@@ -25,8 +27,23 @@ RAG_PROMPT = """너는 사용자의 개인 비서야. 아래 데이터를 바탕
 
 
 def classify_intent(text_input: str) -> str:
-    """LLM 호출 없이 키워드 기반으로 의도 분류. O(n) 키워드 매칭으로 1ms 안에 판단."""
-    if any(kw in text_input for kw in QUERY_KEYWORDS):
+    """명시적인 조회 표현을 우선하고, 시각이 없는 '있어'는 조회로 본다."""
+    text = re.sub(r"\s+", "", text_input).rstrip(".!。！")
+    if text.endswith(("?", "？")):
+        return "query"
+    # 수량이 명시된 지출이나 반복 습관을 기록하는 문장도 있다.
+    if re.search(r"총\d+(?:만|천)?원(?:썼어|결제|지출)$", text) or re.search(
+        r"(?:많이|적게|자주).+기$", text
+    ):
+        return "save"
+    has_time = bool(_CLOCK.search(text))
+    if has_time and _REMINDER.search(text):
+        return "save"
+    if _QUERY.search(text):
+        return "query"
+    if "있어" in text:
+        if has_time and text.endswith(("있어", "있어요")):
+            return "save"
         return "query"
     return "save"
 
