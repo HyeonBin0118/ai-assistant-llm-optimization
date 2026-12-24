@@ -68,7 +68,8 @@ def serve(path, version, wal=False):
     # The benchmark sends pre-approved save fixtures. Never use as a service.
     mocks={
         "app.database":module("database",Base=base),
-        "app.config":module("config",settings=SimpleNamespace(hybrid_intent=version=="V16",mock_llm=True)),
+        "app.config":module("config",settings=SimpleNamespace(hybrid_intent=version in ("V16","V21"),
+                                                 snapshot_insert=version=="V21",mock_llm=True)),
         "app.core.deps":module("deps",get_db=get_db,get_current_user=owner),
         "app.services.llm_classifier":module("llm",classify=classify),
         "app.services.rag_service":module("rag",client=None,classify_intent=v2,
