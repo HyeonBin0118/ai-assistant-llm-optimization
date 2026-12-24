@@ -1,4 +1,4 @@
-"""V21. Paired, paced /input test with one DB/schema per arm. Run standalone."""
+"""V21/22. Paired, paced /input test with one DB/schema per arm. Run standalone."""
 import json
 import random
 import time
@@ -106,12 +106,18 @@ def trial(url, version, seconds=300, users=50, ramp=2):
                 else:
                     assert obj.content==expected['content']
             assert seen==set(dbrows)
+        def details(batch):
+            # Break down by the expected action, even if a response fails.
+            info=summary(batch)
+            info['by_action']={k:summary([r for r in batch if r[4]==k])
+                               for k in sorted({r[4] for r in batch})}
+            return info
         return dict(version=version,seconds=seconds,users=users,sql=dict(counts),
-                    saved=len(seen),alarms=alarms,total=summary(rows),
-                    minutes=[summary([r for r in rows if r[0]==m]) for m in sorted(set(r[0] for r in rows))])
+                    saved=len(seen),alarms=alarms,total=details(rows),
+                    minutes=[details([r for r in rows if r[0]==m]) for m in sorted(set(r[0] for r in rows))])
 
 
-def main():
+def main(reverse=False):
     if not __debug__:
         raise RuntimeError('Assertions required')
     import psycopg
@@ -119,13 +125,14 @@ def main():
     for t in (lab.MEETING,lab.REMINDER):
         lab.FIXTURES[t]['start_at']=lab.START.replace(tzinfo=tz)
     lab.FIXTURES[lab.REMINDER]['notify_at']=lab.ALARM.replace(tzinfo=tz)
-    out=Path('v21-'+time.strftime('%Y%m%d-%H%M%S')+'.json')
+    order=('V21','V16') if reverse else ('V16','V21')
+    out=Path(('v22-' if reverse else 'v21-')+time.strftime('%Y%m%d-%H%M%S')+'.json')
     results=[]
     with isolated() as url:
-        for v in ('V16','V21'):
+        for v in order:
             row=trial(url,v)
             results.append(row)
-            print(row,flush=True)
+            print(v,row['total'],row['sql'],flush=True)
             out.write_text(json.dumps(results,indent=2),encoding='utf8')
     print('Finished',out)
 
