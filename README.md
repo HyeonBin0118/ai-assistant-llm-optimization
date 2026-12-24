@@ -1,5 +1,15 @@
 # AI 개인 비서 서비스의 LLM 호출 최적화 및 성능 검증
 
+## Dayline · V25 일정 보드
+
+[실행 방법과 브라우저 테스트 결과](docs/dayline/README.md) · [일정 추가](docs/dayline/create.png) · [모바일 레이아웃](docs/dayline/mobile.png)
+
+로그인 후 **일정 보드 열기**를 선택하면 주간 일정과 다음 일정, 완료 상태, 알림을 한 화면에서 볼 수 있다. 로컬 단독 실행판은 별도의 SQLite 파일을 사용한다.
+
+![Dayline 일정 보드 실제 브라우저 화면](docs/dayline/desktop.png)
+
+## 의도 분류와 성능 실험
+
 [저장·조회 분류 실험과 재현 방법](evaluation/intent/README.md) · [V4 실행 코드](app/services/hybrid_intent.py)
 
 외부 모델을 얼마나 자주 호출해야 정확한 서비스를 제공할 수 있을까? HTTP 요청 성공률과 의도 분류 정확도를 별도로 측정한다. V4는 명확한 입력을 규칙으로 분류하고 나머지만 모델에 맡긴다. 기본 설정은 기존 키워드 방식이며 V4 실험에서는 모델 호출 전까지 평가했다.

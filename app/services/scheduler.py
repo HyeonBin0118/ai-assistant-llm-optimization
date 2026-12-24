@@ -1,13 +1,12 @@
 from datetime import datetime, timedelta
 
-from apscheduler.schedulers.background import BackgroundScheduler
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
 from app.models.schedule import Schedule, ScheduleStatus
 from app.models.notification import Notification, NotificationSourceType
 
-scheduler = BackgroundScheduler()
+scheduler = None
 
 
 DUE_PREFIX = "곧 일정이 시작돼요: "
@@ -61,6 +60,9 @@ def check_overdue_followups():
 
 
 def start_scheduler():
+    global scheduler
+    from apscheduler.schedulers.background import BackgroundScheduler
+    scheduler = BackgroundScheduler()
     scheduler.add_job(check_due_notifications, "interval", minutes=1, id="check_due_notifications")
     scheduler.add_job(check_overdue_followups, "interval", minutes=1, id="check_overdue_followups")
     scheduler.start()

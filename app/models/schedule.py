@@ -2,7 +2,13 @@ import enum
 
 from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Enum
 from sqlalchemy.sql import func
-from pgvector.sqlalchemy import Vector
+try:
+    from pgvector.sqlalchemy import Vector
+except ModuleNotFoundError:
+    from app.database import engine
+    if engine.dialect.name != "sqlite":
+        raise
+    Vector = String  # Local agenda does not use embeddings.
 
 from app.database import Base
 

@@ -1,0 +1,85 @@
+"""Single-user desktop launcher. Run from the repository root."""
+import argparse
+import asyncio
+from contextlib import asynccontextmanager
+import os
+from pathlib import Path
+import secrets
+import webbrowser
+
+import uvicorn
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+
+def build(path, token):
+    os.environ.update(DATABASE_URL="sqlite:///" + path.resolve().as_posix(),
+                      SECRET_KEY=secrets.token_urlsafe(), OPENAI_API_KEY="")
+    from app.core.deps import get_db, get_current_user, oauth2_scheme
+    from app.database import Base, engine, SessionLocal
+    from app.models.user import User
+    from app.routers import schedules, notifications
+    from app.services.scheduler import check_due_notifications, check_overdue_followups
+    Base.metadata.create_all(engine)
+    with SessionLocal.begin() as db:
+        if not db.get(User, 1):
+            db.add(User(id=1, email="local@example.invalid", hashed_password="disabled"))
+
+    def owner(token_in=Depends(oauth2_scheme), db=Depends(get_db)):
+        if not secrets.compare_digest(token_in.encode(), token.encode()):
+            raise HTTPException(401)
+        return db.get(User, 1)
+
+    async def tick():
+        while True:
+            try:
+                await asyncio.to_thread(check_due_notifications)
+                await asyncio.to_thread(check_overdue_followups)
+            except Exception:
+                import logging
+                logging.exception("Reminder check failed")
+            await asyncio.sleep(5)
+
+    @asynccontextmanager
+    async def lifespan(app):
+        task = asyncio.create_task(tick())
+        try:
+            yield
+        finally:
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+            engine.dispose()
+
+    app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1"])
+    app.dependency_overrides[get_current_user] = owner
+    app.include_router(schedules.router)
+    app.include_router(notifications.router)
+    app.mount("/static", StaticFiles(directory="app/static"))
+    return app
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--test-dir", type=Path)
+    args = parser.parse_args()
+    folder = args.test_dir or Path.home() / ".dayline"
+    folder.mkdir(parents=True, exist_ok=True)
+    key = secrets.token_urlsafe()
+    server = build(folder / "agenda.sqlite3", key)
+    port = 18726 if args.test_dir else 18725
+    if args.test_dir:
+        (folder / "session").write_text(key, encoding="ascii")
+
+    async def serve():
+        instance = uvicorn.Server(uvicorn.Config(server, host="127.0.0.1", port=port, access_log=False))
+        async def launch():
+            while not instance.started:
+                await asyncio.sleep(.1)
+            webbrowser.open(f"http://127.0.0.1:{port}/static/agenda.html#local={key}")
+        if not args.test_dir:
+            asyncio.create_task(launch())
+        await instance.serve()
+    asyncio.run(serve())
+
