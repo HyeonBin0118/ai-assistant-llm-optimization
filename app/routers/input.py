@@ -1,7 +1,8 @@
 from datetime import datetime
+from types import SimpleNamespace
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import text
+from sqlalchemy import inspect, text
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -30,6 +31,24 @@ def _save_embedding(db: Session, table: str, record_id: int, text_for_embed: str
         db.commit()
     except Exception:
         db.rollback()
+
+
+def _insert(db: Session, record):
+    """Use only client-supplied fields and the database-assigned primary key.
+    Keep reload enabled for deployments that transform these fields on insert.
+    """
+    db.add(record)
+    if not settings.snapshot_insert:
+        db.commit()
+        db.refresh(record)
+        return record
+
+    fields = {Schedule: ("title", "start_at", "notify_at"),
+              Expense: ("item", "amount"), Todo: ("content",)}[type(record)]
+    values = {name: getattr(record, name) for name in fields}
+    db.commit()
+    # SQLAlchemy retains the persistent identity even when fields expire.
+    return SimpleNamespace(id=inspect(record).identity[0], **values)
 
 
 @router.post("", response_model=InputResponse)
@@ -66,9 +85,7 @@ def create_input(
             start_at=result.start_at,
             notify_at=result.notify_at,
         )
-        db.add(record)
-        db.commit()
-        db.refresh(record)
+        record = _insert(db, record)
         _save_embedding(db, "schedules", record.id, f"{record.title} {record.start_at.strftime('%Y-%m-%d %H:%M')}")
         msg = f"일정 등록: {record.title}"
         if record.notify_at:
@@ -84,9 +101,7 @@ def create_input(
             amount=result.amount,
             occurred_at=datetime.now(),
         )
-        db.add(record)
-        db.commit()
-        db.refresh(record)
+        record = _insert(db, record)
         _save_embedding(db, "expenses", record.id, f"{record.item} {int(record.amount)}원")
         return InputResponse(category="expense", saved_id=record.id, message=f"지출 등록: {record.item} {int(record.amount)}원")
 
@@ -97,8 +112,6 @@ def create_input(
             user_id=current_user.id,
             content=result.content,
         )
-        db.add(record)
-        db.commit()
-        db.refresh(record)
+        record = _insert(db, record)
         _save_embedding(db, "todos", record.id, record.content)
         return InputResponse(category="todo", saved_id=record.id, message=f"투두 등록: {record.content}")
