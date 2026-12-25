@@ -1,12 +1,14 @@
 # AI 개인 비서 서비스의 LLM 호출 최적화 및 성능 검증
 
-## Dayline · V25 일정 보드
+## Dayline · V27 로컬 음성 입력과 일정 보드
 
-[실행 방법과 브라우저 테스트 결과](docs/dayline/README.md) · [일정 추가](docs/dayline/create.png) · [모바일 레이아웃](docs/dayline/mobile.png)
+[V27 음성 실험과 실행법](docs/dayline/V27.md) · [V26 주간 조회 비교](docs/dayline/V26.md) · [모바일 화면](docs/dayline/mobile27.png) · [V25 기록](docs/dayline/README.md)
 
 로그인 후 **일정 보드 열기**를 선택하면 주간 일정과 다음 일정, 완료 상태, 알림을 한 화면에서 볼 수 있다. 로컬 단독 실행판은 별도의 SQLite 파일을 사용한다.
 
-![Dayline 일정 보드 실제 브라우저 화면](docs/dayline/desktop.png)
+로컬 실행판에서는 **Alt + M**으로 음성을 입력하고 전사 결과를 확인한 뒤 저장한다. 합성 음성 테스트에서 정지 후 전사 결과 표시까지 약 4.2초가 걸렸다. 실제 마이크 환경은 미검증이다. 일정 1,000건 중 주간 10건을 표시하는 로컬 비교에서 p95가 55.30ms에서 7.74ms로 줄었다. 일정 10건일 때는 전체 조회가 더 빨랐다.
+
+![Dayline 일정 보드 실제 브라우저 화면](docs/dayline/desktop27.png)
 
 ## 의도 분류와 성능 실험
 

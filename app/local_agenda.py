@@ -22,6 +22,9 @@ def build(path, token):
     from app.routers import schedules, notifications
     from app.services.scheduler import check_due_notifications, check_overdue_followups
     Base.metadata.create_all(engine)
+    with engine.begin() as connection:
+        connection.exec_driver_sql(
+            "CREATE INDEX IF NOT EXISTS ix_dayline_owner_time ON schedules (user_id, start_at)")
     with SessionLocal.begin() as db:
         if not db.get(User, 1):
             db.add(User(id=1, email="local@example.invalid", hashed_password="disabled"))
@@ -54,6 +57,8 @@ def build(path, token):
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1"])
     app.dependency_overrides[get_current_user] = owner
+    from app.speech import attach
+    attach(app, owner)
     app.include_router(schedules.router)
     app.include_router(notifications.router)
     app.mount("/static", StaticFiles(directory="app/static"))
@@ -82,4 +87,3 @@ if __name__ == "__main__":
             asyncio.create_task(launch())
         await instance.serve()
     asyncio.run(serve())
-

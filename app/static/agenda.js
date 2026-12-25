@@ -42,7 +42,21 @@ async function api(path, method='GET', body) {
   if (!res.ok) throw Error(typeof data.detail==='string'?data.detail:'입력값을 다시 확인해 주세요.')
   return data
 }
-function choose(d){ selected=d; render() }
+let upcoming=null, editing=null, loadedKey=''
+function weekRange(day){
+  const a=shift(day,-((day.getDay()+6)%7))
+  a.setHours(0,0,0,0)
+  return new URLSearchParams({start:a.toISOString(),end:shift(a,7).toISOString()}).toString()
+}
+function choose(d){
+  selected=d
+  if(loadedKey!==weekRange(d)){
+    rows=[]
+    $('list').textContent='일정을 불러오는 중…'
+    return refresh()
+  }
+  render()
+}
 function render(){
   const key=dateKey(selected), now=new Date()
   $('year').textContent=selected.getFullYear()+'년　 /　 '+(key===dateKey(now)?'오늘':'일정 보드')
@@ -84,11 +98,14 @@ function render(){
         await refresh()
       }catch(e){toast(e.message)}finally{check.disabled=false}
     }
-    item.append(node('time',hour(r.start)),node('em',''),info,check)
+    const edit=node('button','수정','edit')
+    edit.setAttribute('aria-label',r.title+' 수정')
+    edit.onclick=()=>openEditor(r)
+    item.append(node('time',hour(r.start)),node('em',''),info,check,edit)
     $('list').append(item)
   }
   if(!$('list').children.length) $('list').append(node('div',day.length?'모든 일정을 완료했어요.':'이날은 아직 일정이 없어요.','empty'))
-  const upcoming=rows.find(r=>r.status==='pending' && r.start>now)
+
   $('soon').textContent=upcoming?upcoming.title:'예정된 일정이 없어요'
   $('when').textContent=upcoming?(dateKey(upcoming.start)===dateKey(now)?'오늘':dateLabel(upcoming.start))+' · '+hour(upcoming.start):'새 일정을 추가해 보세요.'
   renderNotes()
@@ -111,9 +128,13 @@ function renderNotes(){
 async function refresh(){
   const seq=++serial
   try{
-    const [list,messages]=await Promise.all([api('schedules'),api('notifications')])
+    const range=weekRange(selected)
+    const [board,messages]=await Promise.all([api('schedules/board?'+range),api('notifications')])
     if(seq!==serial)return
-    rows=list.filter(r=>r.status!=='cancelled').map(r=>({...r,start:new Date(r.start_at)}))
+    if(range!==weekRange(selected))return
+    loadedKey=range
+    upcoming=board.upcoming && {...board.upcoming,start:new Date(board.upcoming.start_at)}
+    rows=board.items.map(r=>({...r,start:new Date(r.start_at)}))
     notes=messages
     $('state').textContent=local?'로컬 연결됨':'서버 연결됨'
     $('state').className=''
@@ -136,7 +157,16 @@ $('filter').onclick=()=>{
 }
 $('all').onclick=$('bells').onclick=()=>$('inbox').showModal()
 $('done').onclick=()=>$('inbox').close()
-$('more').onclick=$('add').onclick=()=>{
+$('more').onclick=$('add').onclick=()=>openEditor()
+function openEditor(row=null,preview=false){
+  editing=row?.id??null
+  $('formTitle').textContent=editing?'일정 수정':preview?'저장 전 확인':'일정 추가'
+  $('previewNote').hidden=!preview
+  $('remove').hidden=!editing
+  $('remove').textContent='삭제'
+  $('remove').disabled=false
+  $('save').textContent=editing?'변경 저장':'저장하기'
+  $('remind').querySelector('[data-extra]')?.remove()
   $('form').reset()
   $('error').textContent=''
   const d=new Date()
@@ -144,6 +174,18 @@ $('more').onclick=$('add').onclick=()=>{
   $('date').value=dateKey(selected)
   $('time').value=dateKey(selected)===dateKey(new Date())?hour(d):'09:00'
   if(dateKey(selected)===dateKey(new Date())) $('date').value=dateKey(d)
+  if(row){
+    $('title').value=row.title
+    $('date').value=dateKey(row.start)
+    $('time').value=hour(row.start)
+    const minutes=preview?row.minutes:row.notify_at?String(Math.round((row.start-new Date(row.notify_at))/60000)):''
+    if(minutes && ![...$('remind').options].some(o=>o.value===minutes)){
+      const opt=new Option(minutes+'분 전',minutes)
+      opt.dataset.extra='1'
+      $('remind').add(opt)
+    }
+    $('remind').value=minutes
+  }
   $('editor').showModal()
 }
 $('close').onclick=()=>$('editor').close()
@@ -154,23 +196,90 @@ $('form').onsubmit=async e=>{
   const title=$('title').value.trim()
   const start=new Date($('date').value+'T'+$('time').value)
   if(!title){$('error').textContent='제목을 입력해 주세요.';return}
-  if(rows.some(r=>r.title===title && +r.start===+start)){
+  if(rows.some(r=>r.id!==editing && r.title===title && +r.start===+start)){
     $('error').textContent='같은 시간에 같은 제목의 일정이 있어요.';return
   }
-  $('close').disabled=$('save').disabled=true
+  $('remove').disabled=$('close').disabled=$('save').disabled=true
   try{
-    await api('schedules','POST',{title,start_at:start.toISOString(),reminder_minutes:$('remind').value===''?null:Number($('remind').value)})
+    await api(editing?'schedules/'+editing:'schedules',editing?'PUT':'POST',{title,start_at:start.toISOString(),reminder_minutes:$('remind').value===''?null:Number($('remind').value)})
     selected=start
     hide=false
     $('filter').textContent='완료 숨기기'
     $('filter').setAttribute('aria-pressed',false)
     $('editor').close()
-    toast('일정을 저장했어요.')
+    toast(editing?'일정을 변경했어요.':'일정을 저장했어요.')
+    $('phrase').value=''
     await refresh()
   }catch(e){$('error').textContent=e.name==='TypeError'||e.name==='TimeoutError'?'저장 여부를 확인하지 못했어요. 목록을 새로고침해 주세요.':e.message}
-  finally{$('close').disabled=$('save').disabled=false}
+  finally{$('remove').disabled=$('close').disabled=$('save').disabled=false}
 }
-$('form').oninput=()=>{$('error').textContent=''}
+$('form').oninput=()=>{$('error').textContent='';$('remove').textContent='삭제'}
+$('remove').onclick=async()=>{
+  if(!editing)return
+  if($('remove').textContent==='삭제'){
+    $('remove').textContent='휴지통으로 이동'
+    return
+  }
+  $('remove').disabled=$('close').disabled=$('save').disabled=true
+  try{
+    await api('schedules/'+editing+'/status','PATCH',{status:'cancelled'})
+    $('editor').close()
+    toast('휴지통으로 옮겼어요.')
+    await refresh()
+  }catch(e){$('error').textContent=e.message}
+  finally{$('remove').disabled=$('close').disabled=$('save').disabled=false}
+}
+$('binClose').onclick=()=>$('bin').close()
+$('trash').onclick=async()=>{
+  $('binError').textContent=''
+  $('deleted').textContent='불러오는 중…'
+  $('bin').showModal()
+  try{
+    const items=await api('schedules/trash')
+    $('deleted').textContent=items.length?'':'휴지통이 비어 있어요.'
+    for(const r of items){
+      const line=node('div','','row'), d=new Date(r.start_at)
+      const restore=node('button','복원')
+      restore.onclick=async()=>{
+        restore.disabled=true
+        try{
+          await api('schedules/'+r.id+'/status','PATCH',{status:'pending'})
+          $('bin').close()
+          selected=d
+          await refresh()
+          toast('일정을 복원했어요.')
+        }catch(e){$('binError').textContent=e.message}
+        finally{restore.disabled=false}
+      }
+      line.append(node('span',dateKey(d)+' '+hour(d)+' · '+r.title),restore)
+      $('deleted').append(line)
+    }
+  }catch(e){$('deleted').textContent='';$('binError').textContent=e.message}
+}
+$('quick').onsubmit=async e=>{
+  e.preventDefault()
+  if($('phrase').readOnly)return
+  $('voiceStatus').textContent=''
+  const result=parseAgenda($('phrase').value)
+  $('hint').textContent=''
+  if(result.action==='clarify'){$('hint').textContent=result.hint;return}
+  if(result.action==='query'){
+    hide=false
+    $('filter').textContent='완료 숨기기'
+    $('filter').setAttribute('aria-pressed',false)
+    selected=result.date
+    await refresh()
+    if(!$('state').classList.contains('bad'))toast(dateLabel(selected)+' 전체 일정을 열었어요.')
+    return
+  }
+  openEditor({...result,start:result.date},true)
+}
+$('phrase').oninput=()=>$('hint').textContent=''
+for(const btn of $('examples').children)btn.onclick=()=>{
+  if($('phrase').readOnly)return
+  $('phrase').value=btn.textContent
+  $('quick').requestSubmit()
+}
 if(token){
   refresh()
   setInterval(()=>{if(!document.hidden && !$('editor').open)refresh()},30000)

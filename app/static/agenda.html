@@ -5,20 +5,26 @@
 <header><div class="bar"><div class="logo"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#12675b"/><path d="M6 19L11 19 15 9 18 23 22 14 26 14" fill="none" stroke="#caff98" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Dayline</div>
 <nav><button id="home" class="active">일정</button><button id="bells">알림 <i id="unread"></i></button><a id="chat" href="index.html" hidden>AI 비서 ↗</a></nav>
 <div class="right"><span id="state" role="status">연결 중</span><button id="add" class="primary">＋ 일정 추가</button></div></div></header>
-<main><div class="heading"><div><small id="year"></small><h1 id="day"></h1></div><div class="tools"><button id="today">오늘</button><button id="prev" aria-label="이전 주">‹</button><button id="next" aria-label="다음 주">›</button></div></div>
+<main><form id="quick"><label for="phrase">빠른 입력</label>
+<input id="phrase" maxlength="180" placeholder="내일 오후 3시 회의, 10분 전에 알려줘" autocomplete="off">
+<button type="button" id="mic" aria-pressed="false" title="앱 안에서 Alt + M으로 시작·정지" hidden>음성</button><button class="primary">확인 ↵</button></form>
+<div id="examples"><button>내일 오후 3시 회의</button><button>오늘 일정 있어?</button><button>다음 주 월요일 14:00 면접 연습</button></div>
+<div id="voiceStatus" role="status"></div><div id="hint" role="status"></div><div class="heading"><div><small id="year"></small><h1 id="day"></h1></div><div class="tools"><button id="today">오늘</button><button id="prev" aria-label="이전 주">‹</button><button id="next" aria-label="다음 주">›</button></div></div>
 <div id="week"></div>
-<div class="layout"><section><div class="row"><h2>시간표 <span id="count"></span></h2><button id="filter" aria-pressed="false">완료 숨기기</button></div>
+<div class="layout"><section><div class="row"><h2>시간표 <span id="count"></span></h2><div><button id="trash">휴지통</button><button id="filter" aria-pressed="false">완료 숨기기</button></div></div>
 <div id="list"></div>
 <button id="more">＋ 이 날짜에 일정 추가</button></section>
 <aside><div class="hero"><svg preserveAspectRatio="none" viewBox="0 0 360 150" aria-hidden="true"><circle cx="269" cy="73" r="43" fill="#eaffac"/><path d="M0 106 Q70 32 145 74 T290 75 T400 35 V150 H0" fill="#97ceaa"/><path d="M0 115 Q70 77 150 95 T300 87 L360 57 V150 H0" fill="#55aa89"/><path d="M0 80 Q80 78 155 116 T360 93 V150 H0" fill="#24806e"/><path d="M0 115 Q60 144 143 128 Q240 98 360 123 V150 H0" fill="#14594e"/><path d="M245 116 Q166 128 210 133 T160 151 H110 Q213 141 184 136 T245 116" fill="#cef3bc"/></svg><small>UP NEXT　 /　 다음 일정</small><h2 id="soon"></h2><p id="when"></p></div>
 <div class="panel"><div class="row"><b>하루 진행률</b><strong id="ratio"></strong></div><progress id="progress" max="100"></progress><div id="summary"></div></div>
 <div class="panel"><div class="row"><b>최근 알림</b><button id="all">전체 보기 ›</button></div><div id="recent"></div></div></aside></div>
 </main>
-<dialog id="editor"><form id="form"><h2>일정 추가</h2><label>제목<input id="title" required maxlength="120" placeholder="예) 디자인 리뷰" autofocus></label>
+<dialog id="editor"><form id="form"><h2 id="formTitle">일정 추가</h2><p id="previewNote" hidden>내용을 확인하고 저장하기를 눌러 주세요.</p><label>제목<input id="title" required maxlength="120" placeholder="예) 디자인 리뷰" autofocus></label>
 <div class="dates"><label>날짜<input id="date" required type="date"></label><label>시작 시간<input id="time" required type="time"></label></div>
 <label>앱 내 알림<select id="remind"><option value="">사전 알림 없음</option><option value="0">시작 시각</option><option value="10">10분 전</option><option value="30">30분 전</option><option value="60">1시간 전</option></select></label>
 <p>앱을 실행 중일 때 알림함에서 확인할 수 있어요. 시작 10분 후에도 미완료라면 다시 물어봐요.</p>
-<div class="error" role="alert" id="error"></div><div class="actions"><button type="button" id="close">닫기</button><button id="save" class="primary">저장하기</button></div></form></dialog>
+<div class="error" role="alert" id="error"></div><div class="actions"><button type="button" id="remove" hidden>삭제</button><button type="button" id="close">닫기</button><button id="save" class="primary">저장하기</button></div></form></dialog>
+<dialog id="bin"><div class="row"><h2>휴지통</h2><button id="binClose">닫기</button></div>
+<p>복원한 일정은 미완료 상태가 됩니다.</p><div id="deleted"></div><div class="error" role="alert" id="binError"></div></dialog>
 <dialog id="inbox"><div class="row"><h2>알림함</h2><button id="done">닫기</button></div><div id="messages"></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script src="agenda.js"></script></body></html>
+<script src="agenda-parse.js"></script><script src="agenda.js"></script><script src="agenda-voice.js"></script></body></html>
