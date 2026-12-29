@@ -43,16 +43,28 @@ async function api(path, method='GET', body) {
   return data
 }
 let upcoming=null, editing=null, loadedKey=''
-function weekRange(day){
+let monthly=true
+function monthGrid(day){
+  const first=new Date(day.getFullYear(),day.getMonth(),1)
+  const start=shift(first,-((first.getDay()+6)%7))
+  const size=7*Math.ceil(((first.getDay()+6)%7+new Date(day.getFullYear(),day.getMonth()+1,0).getDate())/7)
+  return {start,size}
+}
+function boardRange(day){
+  if(monthly){
+    const {start,size}=monthGrid(day)
+    return new URLSearchParams({start:start.toISOString(),end:shift(start,size).toISOString()}).toString()
+  }
   const a=shift(day,-((day.getDay()+6)%7))
   a.setHours(0,0,0,0)
   return new URLSearchParams({start:a.toISOString(),end:shift(a,7).toISOString()}).toString()
 }
 function choose(d){
   selected=d
-  if(loadedKey!==weekRange(d)){
+  if(loadedKey!==boardRange(d)){
     loadedKey=''
     rows=[]
+    render()
     $('list').textContent='일정을 불러오는 중…'
     return refresh()
   }
@@ -60,9 +72,43 @@ function choose(d){
 }
 function render(){
   const key=dateKey(selected), now=new Date()
-  $('year').textContent=selected.getFullYear()+'년'+(key===dateKey(now)?' · 오늘':'')
-  $('day').textContent=dateLabel(selected)+' '+weekdays[selected.getDay()]+'요일'
+  $('year').textContent=monthly?'월간 일정':selected.getFullYear()+'년 · 주간 일정'
+  $('day').textContent=monthly?selected.getFullYear()+'년 '+(selected.getMonth()+1)+'월':dateLabel(selected)+' '+weekdays[selected.getDay()]+'요일'
+  $('chosen').textContent=dateLabel(selected)+' '+weekdays[selected.getDay()]+'요일'+(key===dateKey(now)?' · 오늘':'')
   $('week').replaceChildren()
+  $('month').replaceChildren()
+  if(monthly){
+    const {start,size}=monthGrid(selected)
+    const grouped=new Map()
+    for(const r of rows){
+      const k=dateKey(r.start)
+      if(!grouped.has(k))grouped.set(k,[])
+      grouped.get(k).push(r)
+    }
+    for(const wd of '월화수목금토일')$('month').append(node('div',wd,'weekday'))
+    for(let i=0;i<size;i++){
+      const d=shift(start,i),k=dateKey(d),events=grouped.get(k)||[]
+      const btn=node('button','','cell')
+      btn.dataset.date=k
+      btn.classList.toggle('outside',d.getMonth()!==selected.getMonth())
+      btn.setAttribute('aria-pressed',k===key)
+      btn.setAttribute('aria-label',dateLabel(d)+' '+weekdays[d.getDay()]+'요일 일정 '+events.length+'개')
+      const num=node('b',d.getDate())
+      if(k===dateKey(now))btn.setAttribute('aria-current','date')
+      btn.append(num)
+      for(const r of events.slice(0,2)){
+        const chip=node('span',r.title,r.status==='completed'?'chip finished':'chip')
+        chip.title=hour(r.start)+' '+r.title
+        btn.append(chip)
+      }
+      if(events.length>2)btn.append(node('small','+'+(events.length-2)+'개'))
+      btn.onclick=async()=>{
+        await choose(d)
+        if(matchMedia('(max-width:940px)').matches)document.querySelector('.details').scrollIntoView({block:'start'})
+      }
+      $('month').append(btn)
+    }
+  }else{
   const dates = new Set(rows.map(r=>dateKey(r.start)))
   for(let i=0;i<7;i++){
     const d=shift(selected,i-(selected.getDay()+6)%7), k=dateKey(d)
@@ -72,6 +118,7 @@ function render(){
     btn.setAttribute('aria-pressed',k===key)
     btn.onclick=()=>choose(d)
     $('week').append(btn)
+  }
   }
   const day=rows.filter(r=>dateKey(r.start)===key)
   const done=day.filter(r=>r.status==='completed').length
@@ -129,10 +176,10 @@ function renderNotes(){
 async function refresh(){
   const seq=++serial
   try{
-    const range=weekRange(selected)
+    const range=boardRange(selected)
     const [board,messages]=await Promise.all([api('schedules/board?'+range),api('notifications')])
     if(seq!==serial)return
-    if(range!==weekRange(selected))return
+    if(range!==boardRange(selected))return
     loadedKey=range
     upcoming=board.upcoming && {...board.upcoming,start:new Date(board.upcoming.start_at)}
     rows=board.items.map(r=>({...r,start:new Date(r.start_at)}))
@@ -142,13 +189,31 @@ async function refresh(){
     render()
   }catch(e){
     if(seq!==serial)return
+    if(loadedKey!==boardRange(selected))$('list').textContent='일정을 불러오지 못했어요.'
     $('state').textContent='동기화 실패'
     $('state').className='bad'
     toast(e.name==='TypeError'?'서버 연결을 확인해 주세요.':e.message)
   }
 }
-$('prev').onclick=()=>choose(shift(selected,-7))
-$('next').onclick=()=>choose(shift(selected,7))
+function movePage(n){
+  if(!monthly)return choose(shift(selected,7*n))
+  const d=new Date(selected.getFullYear(),selected.getMonth()+n,1)
+  d.setDate(Math.min(selected.getDate(),new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))
+  return choose(d)
+}
+function setMode(value){
+  monthly=value
+  document.body.classList.toggle('monthly',value)
+  $('monthly').setAttribute('aria-pressed',value)
+  $('weekly').setAttribute('aria-pressed',!value)
+  $('prev').setAttribute('aria-label',value?'이전 달':'이전 주')
+  $('next').setAttribute('aria-label',value?'다음 달':'다음 주')
+  choose(selected)
+}
+$('weekly').onclick=()=>setMode(false)
+$('monthly').onclick=()=>setMode(true)
+$('prev').onclick=()=>movePage(-1)
+$('next').onclick=()=>movePage(1)
 $('home').onclick=$('today').onclick=()=>choose(new Date())
 $('filter').onclick=()=>{
   hide=!hide

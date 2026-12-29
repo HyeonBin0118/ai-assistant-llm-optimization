@@ -46,8 +46,8 @@ def list_schedules(db: Session = Depends(get_db), current_user: User = Depends(g
 @router.get("/board", response_model=Board)
 def board(start: AwareDatetime, end: AwareDatetime, db: Session = Depends(get_db),
           current_user: User = Depends(get_current_user)):
-    # Browser sends the local Monday and the following Monday as UTC instants.
-    if not timedelta(0) < end - start <= timedelta(days=8):
+    # Allow six calendar weeks plus a daylight-saving offset.
+    if not timedelta(0) < end - start <= timedelta(days=43):
         raise HTTPException(422, "조회 기간을 확인해 주세요.")
     query = owned(db, current_user.id).order_by(Schedule.start_at, Schedule.id)
     items = query.filter(Schedule.start_at >= wall_time(db, start),
