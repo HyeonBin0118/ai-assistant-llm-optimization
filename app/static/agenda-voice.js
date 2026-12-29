@@ -42,7 +42,7 @@ async function setupVoice(){
     $('hint').textContent=''
     feedback.textContent='로컬 음성 입력을 준비하고 있어요.'
     try{
-      if(!(await api('speech')).available)throw Error('로컬 Whisper 모델이 없어요. README의 설정을 확인해 주세요.')
+      if(!(await api('speech/prepare','POST')).available)throw Error('로컬 Whisper 모델이 없어요. README의 설정을 확인해 주세요.')
       stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false})
       if(document.hidden || cancelled){reset();feedback.textContent='녹음을 취소했어요.';return}
       const chunks=[]
@@ -62,7 +62,7 @@ async function setupVoice(){
           if(!res.ok)throw Error(data.detail || '음성을 변환하지 못했어요.')
           if(cancelled){feedback.textContent='변환 결과를 버렸어요.';return}
           field.value=data.text
-          feedback.textContent='인식한 문장을 고친 뒤 확인을 누르세요. 아직 저장되지 않았어요.'
+          feedback.textContent=(data.device || '로컬')+' · 인식한 문장을 확인해 주세요. 아직 저장되지 않았어요.'
           field.focus()
         }catch(e){feedback.textContent=e.message}
         finally{reset()}

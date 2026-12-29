@@ -52,13 +52,14 @@ def build(path, token):
         finally:
             task.cancel()
             await asyncio.gather(task, return_exceptions=True)
+            await speech.stop()
             engine.dispose()
 
     app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1"])
     app.dependency_overrides[get_current_user] = owner
     from app.speech import attach
-    attach(app, owner)
+    speech = attach(app, owner)
     app.include_router(schedules.router)
     app.include_router(notifications.router)
     app.mount("/static", StaticFiles(directory="app/static"))
