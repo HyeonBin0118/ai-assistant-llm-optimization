@@ -7,7 +7,7 @@ if(fragment.has('local')){
 }
 const key=sessionStorage.getItem('dayline')
 $('back').hidden=location.search.includes('standalone')
-const cache='dayline-lab-v30'
+const cache='dayline-lab-v31'
 let rows=[], selected=0, clips=[], phase='idle', active=null
 const pct=n=>n==null?'—':(100*n).toFixed(1)+'%'
 const delayText=n=>n==null?'—':(n/1000).toFixed(2)+'초'
@@ -26,6 +26,7 @@ function render(){
   $('sentence').textContent=ref
   $('number').textContent=String(selected+1).padStart(2,'0')+' / '+prompts.length
   $('fill').style.width=100*s.scored/s.total+'%'
+  $('retries').textContent='첫 시도 성공 '+prompts.filter((_,i)=>rows.find(r=>r.id===i+1)?.status==='ok').length+'문장 · 실패 '+s.failedAttempts+'회'
   $('progress').textContent=s.scored+' / '+s.total+'문장 완료'
   $('exact').textContent='정규화 후 일치 '+s.exact+'건'
   $('cer').textContent=pct(s.cer)
@@ -40,7 +41,7 @@ function render(){
     const btn=document.createElement('button')
     const stat=document.createElement('span')
     const first=rows.find(r=>r.id===i+1&&r.status==='ok')
-    stat.textContent=first?pct(first.cer):'—'
+    stat.textContent=first?pct(first.cer):rows.some(r=>r.id===i+1)?'다시 읽기':'—'
     btn.textContent=String(i+1).padStart(2,'0')+'　'+tag
     btn.append(stat)
     btn.className=i===selected?'current':''
@@ -76,15 +77,16 @@ function save(blob,name){
   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
 $('report').onclick=()=>{
-  const data={version:30,metric:'normalized CER v1; first successful transcription per prompt',summary:summarize(rows),
+  const firstAttempts=prompts.map((_,i)=>rows.find(r=>r.id===i+1)).filter(Boolean)
+  const data={version:31,firstAttempts:summarize(firstAttempts),metric:'normalized CER v1; first successful transcription per prompt',summary:summarize(rows),
     prompts:prompts.map(([category,reference],i)=>({id:i+1,category,reference})),attempts:rows}
-  save(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'Dayline-V30-results.json')
+  save(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'Dayline-V31-results.json')
   message('결과 JSON에는 문장과 측정값만 들어 있어요.')
 }
 $('audio').onclick=async()=>{
   if(!clips.length)return
   const file=await audioArchive(clips)
-  save(file,'Dayline-V30-recordings.zip')
+  save(file,'Dayline-V31-recordings.zip')
 }
 $('keep').onchange=()=>{
   if(!$('keep').checked&&clips.length){

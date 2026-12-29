@@ -1,6 +1,7 @@
 """Offline reusable speech worker. Only PCM samples in memory, no voice files."""
 import os
 import io
+import re
 from pathlib import Path
 import json
 import sys
@@ -16,14 +17,32 @@ from faster_whisper import WhisperModel
 from faster_whisper.audio import decode_audio
 
 
+HINT = "한국어 일정 관리. 오늘, 내일, 오전, 오후, 일정 조회, 회의, 약속, 알림."
+HINT_WORDS = set(re.findall(r"[가-힣]+", HINT))
+
+
+def possible_echo(text):
+    words = re.findall(r"[가-힣]+", text)
+    return (len(set(words)) >= 3 and not re.search(r"[0-9a-zA-Z]", text)
+            and set(words) <= HINT_WORDS)
+
+
+def decode(audio, model, hint):
+    segments, _ = model.transcribe(audio, language="ko", beam_size=3, vad_filter=True,
+                                   initial_prompt=hint, condition_on_previous_text=False)
+    return " ".join(s.text.strip() for s in segments).strip()
+
+
 def transcribe(data, model):
     audio = decode_audio(io.BytesIO(data))
     if len(audio) > 16000 * 17:
         raise ValueError("Audio too long")
-    segments, _ = model.transcribe(audio, language="ko", beam_size=3, vad_filter=True,
-                                   initial_prompt="한국어 일정 관리. 오늘, 내일, 오전, 오후, 일정 조회, 회의, 약속, 알림.",
-                                   condition_on_previous_text=False)
-    return " ".join(s.text.strip() for s in segments).strip()
+    text = decode(audio, model, HINT)
+    if possible_echo(text):
+        check = decode(audio, model, None)
+        if re.sub(r"[\W_]", "", check) != re.sub(r"[\W_]", "", text):
+            return ""
+    return text
 
 
 if __name__ == "__main__":

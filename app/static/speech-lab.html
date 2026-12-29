@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dayline · 음성 평가</title><link rel="stylesheet" href="speech-lab.css"></head>
 <body>
-<header><div class="bar"><strong><svg viewBox="0 0 32 32" width="32" height="32"><rect width="32" height="32" rx="10" fill="#12675b"/><path d="M6 19H11L15 9 18 23 22 14H26" stroke="#caff98" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg>Dayline</strong><span>음성 평가</span><a id="back" href="agenda.html" hidden>일정 보드로 돌아가기</a><small>V30</small></div></header>
+<header><div class="bar"><strong><svg viewBox="0 0 32 32" width="32" height="32"><rect width="32" height="32" rx="10" fill="#12675b"/><path d="M6 19H11L15 9 18 23 22 14H26" stroke="#caff98" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg>Dayline</strong><span>음성 평가</span><a id="back" href="agenda.html" hidden>일정 보드로 돌아가기</a><small>V31</small></div></header>
 <main>
 <div class="intro"><div><h1>내 목소리로 확인하는 인식률</h1><p>문장을 평소 말투로 읽어 주세요. 테스트 중에는 일정이 등록되지 않아요.</p></div><button id="report" disabled>결과 JSON 저장 ↓</button></div>
 <div class="grid"><div>
@@ -20,8 +20,8 @@
 <p>선택한 뒤 녹음한 음성만 이 탭의 메모리에 남아요. 원본은 별도 ZIP으로 저장할 수 있어요. 결과 JSON에는 음성이 들어가지 않아요.</p>
 <button id="audio" hidden>원본 ZIP 저장</button></section>
 </div>
-<aside><section class="summary"><div class="row"><b>첫 인식 기준</b><button id="clear">초기화</button></div>
-<div class="metrics"><div>문자 오류율<strong id="cer">—</strong></div><div>대기시간 중앙값<strong id="median">—</strong></div></div><div class="row"><span id="progress"></span><span id="exact"></span></div></section>
+<aside><section class="summary"><div class="row"><b>첫 성공 기준</b><button id="clear">초기화</button></div>
+<div id="retries" style="font-size:13px;color:#d6e6de;margin-top:9px"></div><div class="metrics"><div>문자 오류율<strong id="cer">—</strong></div><div>대기시간 중앙값<strong id="median">—</strong></div></div><div class="row"><span id="progress"></span><span id="exact"></span></div></section>
 <section class="list"><div class="row"><b>평가 문장</b><small>순서 선택 가능</small></div><div id="cases"></div></section>
 </aside></div>
 <details><summary>점수와 저장 방식 알아보기</summary>

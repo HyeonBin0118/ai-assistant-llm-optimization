@@ -1,10 +1,13 @@
 'use strict'
 // Pure preview: the caller must obtain confirmation before writing.
 function parseAgenda(input, now=new Date()) {
-  const text=input.trim().replace(/\s+/g,' ').replace(/[.!。]+$/,'')
+  const text=input.trim().replace(/^(?:아[,.]?\s*맞다[,.]?\s*)/,'')
+    .replace(/^(오늘|내일|모레)[,，]\s*/,'$1 ')
+    .replace(/(오전|오후|저녁|아침|시|분|시에|분에)[,，]\s*(?=\d|[가-힣])/g,'$1 ').replace(/\s+/g,' ').replace(/[.!。]+$/,'')
   const ask=hint=>({action:'clarify',hint})
-  if(/취소|삭제|지워|바꿔|말고|하지\s*마|안\s*해|없어|빼줘|수정/.test(text))
+  if(/취소|삭제|지워|바꿔|말고|하지\s*마|안\s*해|없어|빼줘|수정(?!하기)/.test(text))
     return ask('변경할 일정은 시간표의 수정 버튼을 눌러 주세요.')
+  if(/^올해\s*(오전|오후|저녁|아침|\d+시)/.test(text))return ask('정확한 날짜를 확인해 주세요. 오늘, 내일, 모레 중 언제인가요?')
   const day=text.match(/^(오늘|내일|모레|다음\s*주\s*[월화수목금토일]요일|[월화수목금토일]요일|(\d{1,2})월\s*(\d{1,2})일)(?:에)?\s*/)
   if(!day)return ask('날짜부터 적어 주세요. 예) 내일 오후 3시 면접 연습')
   const date=new Date(now)

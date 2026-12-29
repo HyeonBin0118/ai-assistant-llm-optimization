@@ -151,7 +151,7 @@ def attach(app, user):
             except (OSError, ValueError, KeyError, asyncio.TimeoutError):
                 raise HTTPException(422, "음성을 해석하지 못했어요. 모델과 녹음 상태를 확인해 주세요.") from None
             if not text:
-                raise HTTPException(422, "목소리가 들리지 않았어요. 다시 시도해 주세요.")
+                raise HTTPException(422, "음성을 확실히 구분하지 못했어요. 마이크를 확인하고 다시 읽어 주세요.")
             return {"text": text, "device": session.device}
 
     return session
