@@ -2,8 +2,8 @@
 // Pure preview: the caller must obtain confirmation before writing.
 function parseAgenda(input, now=new Date()) {
   const text=input.trim().replace(/^(?:아[,.]?\s*맞다[,.]?\s*)/,'')
-    .replace(/^(오늘|내일|모레)[,，]\s*/,'$1 ')
-    .replace(/(오전|오후|저녁|아침|시|분|시에|분에)[,，]\s*(?=\d|[가-힣])/g,'$1 ').replace(/\s+/g,' ').replace(/[.!。]+$/,'')
+    .replace(/^(오늘|내일|모레|다음\s*주|이번\s*주|[월화수목금토일]요일)[,，]\s*/,'$1 ')
+    .replace(/(요일|오전|오후|저녁|아침|시|분|시에|분에)[,，]\s*(?=\d|[가-힣])/g,'$1 ').replace(/\s+/g,' ').replace(/[.!。]+$/,'')
   const ask=hint=>({action:'clarify',hint})
   if(/취소|삭제|지워|바꿔|말고|하지\s*마|안\s*해|없어|빼줘|수정(?!하기)/.test(text))
     return ask('변경할 일정은 시간표의 수정 버튼을 눌러 주세요.')
@@ -36,7 +36,7 @@ function parseAgenda(input, now=new Date()) {
   date.setHours(h,m,0,0)
   tail=tail.slice(time[0].length)
   let minutes=''
-  const alarm=tail.match(/[., ]*(\d+)\s*(분|시간)\s*전(?:에)?\s*(?:알려\s*줘|알림|알람)$/)
+  const alarm=tail.match(/[., ]*(\d+)\s*(분|시간)\s*전(?:에)?\s*(?:알려\s*줘(?:요)?|알림|알람)$/)
   if(alarm){
     minutes=String(Number(alarm[1])*(alarm[2]==='시간'?60:1))
     if(!['10','30','60'].includes(minutes))return ask('사전 알림은 10분, 30분, 1시간 중 하나를 선택해 주세요.')

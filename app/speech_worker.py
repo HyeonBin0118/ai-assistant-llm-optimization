@@ -2,6 +2,7 @@
 import os
 import io
 import re
+import numpy as np
 from pathlib import Path
 import json
 import sys
@@ -18,13 +19,13 @@ from faster_whisper.audio import decode_audio
 
 
 HINT = "한국어 일정 관리. 오늘, 내일, 오전, 오후, 일정 조회, 회의, 약속, 알림."
-HINT_WORDS = set(re.findall(r"[가-힣]+", HINT))
+ALT_HINT = "오늘, 내일, 모레, 이번 주, 다음 주, 오전, 오후, 저녁, 일정, 약속, 회의, 알림, 예약."
 
 
-def possible_echo(text):
+def possible_echo(text, hint=HINT):
     words = re.findall(r"[가-힣]+", text)
     return (len(set(words)) >= 3 and not re.search(r"[0-9a-zA-Z]", text)
-            and set(words) <= HINT_WORDS)
+            and set(words) <= set(re.findall(r"[가-힣]+", hint)))
 
 
 def decode(audio, model, hint):
@@ -33,12 +34,14 @@ def decode(audio, model, hint):
     return " ".join(s.text.strip() for s in segments).strip()
 
 
-def transcribe(data, model):
+def transcribe(data, model, alternate=False):
     audio = decode_audio(io.BytesIO(data))
     if len(audio) > 16000 * 17:
         raise ValueError("Audio too long")
-    text = decode(audio, model, HINT)
-    if possible_echo(text):
+    hint = ALT_HINT if alternate else HINT
+    text = decode(audio, model, hint)
+    quiet = alternate and (not len(audio) or float(np.mean(audio ** 2)) < 10 ** (-36 / 10))
+    if text and (quiet or possible_echo(text, hint)):
         check = decode(audio, model, None)
         if re.sub(r"[\W_]", "", check) != re.sub(r"[\W_]", "", text):
             return ""
@@ -58,13 +61,16 @@ if __name__ == "__main__":
             if len(header) != 4:
                 break
             size = int.from_bytes(header, "big")
+            # Top bit selects the experimental prompt for this frame only.
+            alternate = bool(size & (1 << 31))
+            size &= 0x7fffffff
             if not 0 < size <= 1_500_000:
                 break
             data = source.read(size)
             if len(data) != size:
                 break
             try:
-                print(json.dumps({"text": transcribe(data, engine), "device": "GPU" if cuda else "CPU"}), flush=True)
+                print(json.dumps({"text": transcribe(data, engine, alternate), "device": "GPU" if cuda else "CPU"}), flush=True)
             except Exception:
                 if cuda:
                     # A runtime/driver failure may leave the GPU context unusable.

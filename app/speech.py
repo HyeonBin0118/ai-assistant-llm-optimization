@@ -72,9 +72,10 @@ class SpeechSession:
             await self.ensure()
             self.arm()
 
-    async def exchange(self, data):
+    async def exchange(self, data, alternate=False):
         proc = await self.ensure()
-        proc.stdin.write(len(data).to_bytes(4, "big"))
+        header = len(data) | (int(alternate) << 31)
+        proc.stdin.write(header.to_bytes(4, "big"))
         proc.stdin.write(data)
         await proc.stdin.drain()
         reply = await proc.stdout.readline()
@@ -84,16 +85,16 @@ class SpeechSession:
         self.device = result.get("device")
         return result["text"].strip()
 
-    async def recognize(self, data):
+    async def recognize(self, data, alternate=False):
         async with self.lock:
             try:
                 # If a cached process died, retry once with a clean pipe.
                 try:
-                    return await asyncio.wait_for(self.exchange(data), timeout=45)
+                    return await asyncio.wait_for(self.exchange(data, alternate), timeout=45)
                 except (BrokenPipeError, ConnectionResetError):
                     await self.stop()
                     self.cuda = False
-                    return await asyncio.wait_for(self.exchange(data), timeout=8)
+                    return await asyncio.wait_for(self.exchange(data, alternate), timeout=8)
             except BaseException:
                 await self.stop()
                 raise
@@ -130,7 +131,7 @@ def attach(app, user):
         return {"available": True}
 
     @app.post("/speech", dependencies=[Depends(user)])
-    async def recognize(request: Request):
+    async def recognize(request: Request, alternate: bool = False):
         if not ready():
             raise HTTPException(503, "로컬 Whisper 모델 경로를 확인해 주세요.")
         if busy.locked():
@@ -147,11 +148,11 @@ def attach(app, user):
             if not data:
                 raise HTTPException(422, "음성이 비어 있어요.")
             try:
-                text = await session.recognize(data)
+                text = await session.recognize(data, alternate)
             except (OSError, ValueError, KeyError, asyncio.TimeoutError):
                 raise HTTPException(422, "음성을 해석하지 못했어요. 모델과 녹음 상태를 확인해 주세요.") from None
             if not text:
-                raise HTTPException(422, "음성을 확실히 구분하지 못했어요. 마이크를 확인하고 다시 읽어 주세요.")
+                raise HTTPException(422, headers={"X-Dayline-Empty": "1"}, detail="음성을 확실히 구분하지 못했어요. 마이크를 확인하고 다시 읽어 주세요.")
             return {"text": text, "device": session.device}
 
     return session

@@ -7,7 +7,7 @@ if(fragment.has('local')){
 }
 const key=sessionStorage.getItem('dayline')
 $('back').hidden=location.search.includes('standalone')
-const cache='dayline-lab-v31'
+const cache='dayline-lab-v32'
 let rows=[], selected=0, clips=[], phase='idle', active=null
 const pct=n=>n==null?'—':(100*n).toFixed(1)+'%'
 const delayText=n=>n==null?'—':(n/1000).toFixed(2)+'초'
@@ -28,20 +28,19 @@ function render(){
   $('fill').style.width=100*s.scored/s.total+'%'
   $('retries').textContent='첫 시도 성공 '+prompts.filter((_,i)=>rows.find(r=>r.id===i+1)?.status==='ok').length+'문장 · 실패 '+s.failedAttempts+'회'
   $('progress').textContent=s.scored+' / '+s.total+'문장 완료'
-  $('exact').textContent='정규화 후 일치 '+s.exact+'건'
+  $('exact').textContent='일치 A '+s.exact+' · B '+summarize(rows.map(r=>r.b||r)).exact
   $('cer').textContent=pct(s.cer)
-  $('median').textContent=delayText(s.medianMs)
-  $('heard').textContent=row?row.text:'녹음을 마치면 인식한 문장이 여기에 표시돼요.'
-  $('device').textContent=row?row.device+' · '+delayText(row.latencyMs):'로컬 Whisper'
-  const changes=row?.changes.map(c=>c.type==='del'?c.from+' 누락':c.type==='ins'?c.to+' 추가':c.from+' → '+c.to)
-  $('difference').textContent=row?'최근 시도 · CER '+pct(row.cer)+'　'+(row.edits?changes.slice(0,8).join(' / '):'정규화 후 일치'):''
-  $('difference').className=row?.edits?'bad':''
+  $('median').textContent=pct(summarize(rows.map(r=>r.b||r)).cer)
+  $('heard').textContent=row?'A　'+(row.text||'인식 보류'):'녹음을 마치면 인식한 문장이 여기에 표시돼요.'
+  $('device').textContent=row?row.device+' · A '+delayText(row.latencyMs)+' / B '+delayText(row.b.latencyMs):'로컬 Whisper'
+  $('difference').textContent=row?'B　'+(row.b.text||'인식 보류')+'　 ·　오류율 A '+pct(row.cer)+' / B '+pct(row.b.cer):''
+  $('difference').className=row?.edits||row?.b.edits?'bad':''
   $('cases').replaceChildren()
   prompts.forEach(([tag],i)=>{
     const btn=document.createElement('button')
     const stat=document.createElement('span')
     const first=rows.find(r=>r.id===i+1&&r.status==='ok')
-    stat.textContent=first?pct(first.cer):rows.some(r=>r.id===i+1)?'다시 읽기':'—'
+    stat.textContent=first?pct(first.cer)+' / '+pct(first.b.cer):rows.some(r=>r.id===i+1)?'다시 읽기':'—'
     btn.textContent=String(i+1).padStart(2,'0')+'　'+tag
     btn.append(stat)
     btn.className=i===selected?'current':''
@@ -51,7 +50,7 @@ function render(){
   })
   $('audio').hidden=!clips.length
   $('audio').textContent='원본 ZIP 저장 · '+clips.length+'개'
-  $('next').textContent=s.scored===s.total?'결과 저장 ↓':selected===9?'남은 문장 →':'다음 문장 →'
+  $('next').textContent=s.scored===s.total?'결과 저장 ↓':selected===prompts.length-1?'남은 문장 →':'다음 문장 →'
   controls()
 }
 function controls(){
@@ -78,15 +77,15 @@ function save(blob,name){
 }
 $('report').onclick=()=>{
   const firstAttempts=prompts.map((_,i)=>rows.find(r=>r.id===i+1)).filter(Boolean)
-  const data={version:31,firstAttempts:summarize(firstAttempts),metric:'normalized CER v1; first successful transcription per prompt',summary:summarize(rows),
+  const data={version:32,firstAttempts:summarize(firstAttempts),summaryB:summarize(rows.map(r=>r.b||r)),metric:'normalized CER v1; first comparable pair per prompt',summary:summarize(rows),
     prompts:prompts.map(([category,reference],i)=>({id:i+1,category,reference})),attempts:rows}
-  save(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'Dayline-V31-results.json')
+  save(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),'Dayline-V32-results.json')
   message('결과 JSON에는 문장과 측정값만 들어 있어요.')
 }
 $('audio').onclick=async()=>{
   if(!clips.length)return
   const file=await audioArchive(clips)
-  save(file,'Dayline-V31-recordings.zip')
+  save(file,'Dayline-V32-recordings.zip')
 }
 $('keep').onchange=()=>{
   if(!$('keep').checked&&clips.length){
@@ -101,7 +100,7 @@ $('clear').onclick=()=>{
 }
 $('next').onclick=()=>{
   if(prompts.every((_,i)=>success(i))){$('report').click();return}
-  if(selected===9)choose(prompts.findIndex((_,i)=>!success(i)))
+  if(selected===prompts.length-1)choose(prompts.findIndex((_,i)=>!success(i)))
   else choose(selected+1)
   $('sentence').scrollIntoView({block:'center'})
 }
@@ -123,7 +122,7 @@ function stop(cancel=false){
   phase='process';controls()
   if(a.recorder.state==='recording')a.recorder.stop()
   release(a)
-  message(cancel?'녹음을 취소했어요.':'이 PC에서 음성을 글로 바꾸고 있어요.')
+  message(cancel?'녹음을 취소했어요.':'같은 녹음을 A와 B로 비교하고 있어요.')
 }
 async function post(path,body,a){
   const timer=setTimeout(()=>a.abort.abort(),56000)
@@ -131,6 +130,7 @@ async function post(path,body,a){
     const res=await fetch('/speech'+path,{method:'POST',headers:{Authorization:'Bearer '+key},body,signal:a.abort.signal})
     if(res.status===401)throw Error('세션이 만료됐어요. 실행 파일을 다시 열어 주세요.')
     const data=await res.json()
+    if(res.headers.get('X-Dayline-Empty')==='1')return {text:''}
     if(!res.ok)throw Error(data.detail||'인식에 실패했어요.')
     return data
   }finally{clearTimeout(timer)}
@@ -141,18 +141,25 @@ async function recognize(a){
     if(a.cancelled)return
     if(!a.end)throw Error('녹음이 중단됐어요. 다시 시도해 주세요.')
     const blob=new Blob(a.chunks,{type:a.recorder.mimeType||a.chunks[0]?.type||'audio/webm'})
-    const data=await post('',blob,a)
-    const latencyMs=Math.round(performance.now()-a.end)
-    if(a.cancelled)return
-    const row={id:selected+1,attempt:rows.length+1,status:'ok',reference:prompts[selected][1],text:data.text,device:data.device||'unknown',
-      latencyMs,durationMs:Math.round(a.end-a.start),...score(prompts[selected][1],data.text)}
+    const pair={}
+    const order=selected%2?['b','a']:['a','b']
+    for(const mode of order){
+      const begin=performance.now()
+      const data=await post(mode==='b'?'?alternate=true':'',blob,a)
+      if(a.cancelled)return
+      pair[mode]={id:selected+1,status:'ok',text:data.text,device:data.device||'unknown',
+        latencyMs:Math.round(performance.now()-begin),...score(prompts[selected][1],data.text)}
+    }
+    if(!pair.a.text && !pair.b.text)throw Error('두 설정 모두 인식하지 못했어요. 다시 읽어 주세요.')
+    const row={...pair.a,b:pair.b,order,attempt:rows.length+1,reference:prompts[selected][1],
+      durationMs:Math.round(a.end-a.start)}
     rows.push(row)
     if(a.retain){
       const ext=blob.type.includes('mp4')?'m4a':blob.type.includes('ogg')?'ogg':'webm'
       clips.push({name:'clip-'+row.id+'-'+row.attempt+'.'+ext,row,blob})
     }
     persist()
-    message(prompts.every((_,i)=>success(i))?'10문장 완료! 결과 JSON을 저장해 주세요.':'결과를 확인한 뒤 다음 문장을 눌러 주세요.')
+    message(prompts.every((_,i)=>success(i))?'20문장 완료! 결과 JSON을 저장해 주세요.':'결과를 확인한 뒤 다음 문장을 눌러 주세요.')
   }catch(e){
     if(!a.cancelled){
       rows.push({id:selected+1,attempt:rows.length+1,status:'failed',reason:e.name==='AbortError'?'timeout':'transcription'})

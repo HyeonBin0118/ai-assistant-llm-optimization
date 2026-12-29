@@ -2,9 +2,9 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dayline · 음성 평가</title><link rel="stylesheet" href="speech-lab.css"></head>
 <body>
-<header><div class="bar"><strong><svg viewBox="0 0 32 32" width="32" height="32"><rect width="32" height="32" rx="10" fill="#12675b"/><path d="M6 19H11L15 9 18 23 22 14H26" stroke="#caff98" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg>Dayline</strong><span>음성 평가</span><a id="back" href="agenda.html" hidden>일정 보드로 돌아가기</a><small>V31</small></div></header>
+<header><div class="bar"><strong><svg viewBox="0 0 32 32" width="32" height="32"><rect width="32" height="32" rx="10" fill="#12675b"/><path d="M6 19H11L15 9 18 23 22 14H26" stroke="#caff98" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="none"/></svg>Dayline</strong><span>음성 평가</span><a id="back" href="agenda.html" hidden>일정 보드로 돌아가기</a><small>V32</small></div></header>
 <main>
-<div class="intro"><div><h1>내 목소리로 확인하는 인식률</h1><p>문장을 평소 말투로 읽어 주세요. 테스트 중에는 일정이 등록되지 않아요.</p></div><button id="report" disabled>결과 JSON 저장 ↓</button></div>
+<div class="intro"><div><h1>한 번 읽고 두 설정 비교하기</h1><p>새 문장 20개를 평소 말투로 읽어 주세요. 테스트 중에는 일정이 등록되지 않아요.</p></div><button id="report" disabled>결과 JSON 저장 ↓</button></div>
 <div class="grid"><div>
 <section class="stage">
 <div class="row"><b id="tag"></b><span id="number"></span></div>
@@ -13,19 +13,19 @@
 <div class="control"><button id="record" class="green"><span id="verb">녹음 시작</span></button><button id="next">다음 문장 →</button></div>
 <p id="status" role="status">Alt + M으로도 시작하고 멈출 수 있어요.</p>
 </section>
-<section class="result"><div class="row"><b>인식 결과</b><small id="device">로컬 Whisper</small></div>
+<section class="result"><div class="row"><b>인식 결과 · A / B</b><small id="device">로컬 Whisper</small></div>
 <p id="heard">녹음을 마치면 인식한 문장이 여기에 표시돼요.</p>
 <div id="difference"></div></section>
 <section class="options"><label><input type="checkbox" id="keep"> 녹음 원본을 임시 보관하고 직접 내려받기</label>
 <p>선택한 뒤 녹음한 음성만 이 탭의 메모리에 남아요. 원본은 별도 ZIP으로 저장할 수 있어요. 결과 JSON에는 음성이 들어가지 않아요.</p>
 <button id="audio" hidden>원본 ZIP 저장</button></section>
 </div>
-<aside><section class="summary"><div class="row"><b>첫 성공 기준</b><button id="clear">초기화</button></div>
-<div id="retries" style="font-size:13px;color:#d6e6de;margin-top:9px"></div><div class="metrics"><div>문자 오류율<strong id="cer">—</strong></div><div>대기시간 중앙값<strong id="median">—</strong></div></div><div class="row"><span id="progress"></span><span id="exact"></span></div></section>
+<aside><section class="summary"><div class="row"><b>첫 비교 기준</b><button id="clear">초기화</button></div>
+<div id="retries" style="font-size:13px;color:#d6e6de;margin-top:9px"></div><div class="metrics"><div>A · 기존 오류율<strong id="cer">—</strong></div><div>B · 확장 오류율<strong id="median">—</strong></div></div><div class="row"><span id="progress"></span><span id="exact"></span></div></section>
 <section class="list"><div class="row"><b>평가 문장</b><small>순서 선택 가능</small></div><div id="cases"></div></section>
 </aside></div>
 <details><summary>점수와 저장 방식 알아보기</summary>
 <p>한글 완성형 글자 기준으로 띄어쓰기와 문장부호를 제외하고 두·세·일곱·아홉·열 시와 십 분을 숫자로 통일해요. 질문 부호나 의미, 날짜 해석은 채점하지 않아요.</p>
-<p>문자 오류율(CER)은 바뀐 글자, 빠진 글자, 추가된 글자 수를 더해 원문 글자 수로 나눈 값이에요. 작을수록 좋고 100%를 넘을 수도 있어요. 대기시간은 녹음 종료부터 전사 응답 수신까지 측정해요.</p>
-<p>문장별 첫 성공만 요약에 반영하고 재시도와 실패는 JSON에 남겨요. 결과 문장은 현재 탭에서만 유지돼요. 앱을 닫기 전에 JSON을 저장해 주세요.</p>
+<p>문자 오류율(CER)은 바뀐 글자, 빠진 글자, 추가된 글자 수를 더해 원문 글자 수로 나눈 값이에요. 작을수록 좋고 100%를 넘을 수도 있어요. 설정별 요청부터 응답 수신까지의 시간을 기록해요.</p>
+<p>같은 녹음을 두 번 처리합니다. B에는 날짜 어휘와 작은 소리 재확인 규칙을 추가했습니다. 한쪽만 인식하면 빈 쪽은 원문 전체 누락으로 채점합니다. 둘 다 비어 있으면 다시 읽어 주세요. 문장별 첫 비교 결과만 요약에 반영하고 재시도와 실패는 JSON에 남겨요. 결과 문장은 현재 탭에서만 유지돼요. 앱을 닫기 전에 JSON을 저장해 주세요.</p>
 </details></main><script src="speech-score.js"></script><script src="speech-lab.js"></script></body></html>
