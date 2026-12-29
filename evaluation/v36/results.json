@@ -1,0 +1,305 @@
+[
+  {
+    "name": "voice",
+    "scores": {
+      "rule": {
+        "matrix": [
+          [
+            6,
+            0,
+            4
+          ],
+          [
+            0,
+            5,
+            5
+          ],
+          [
+            0,
+            0,
+            10
+          ]
+        ],
+        "correct": 21,
+        "falseSave": 0,
+        "saveHit": 6
+      },
+      "model": {
+        "matrix": [
+          [
+            10,
+            0,
+            0
+          ],
+          [
+            0,
+            10,
+            0
+          ],
+          [
+            5,
+            2,
+            3
+          ]
+        ],
+        "correct": 23,
+        "falseSave": 5,
+        "saveHit": 10
+      },
+      "agree": {
+        "matrix": [
+          [
+            6,
+            0,
+            4
+          ],
+          [
+            0,
+            10,
+            0
+          ],
+          [
+            0,
+            2,
+            8
+          ]
+        ],
+        "correct": 24,
+        "falseSave": 0,
+        "saveHit": 6
+      },
+      "v36": {
+        "matrix": [
+          [
+            10,
+            0,
+            0
+          ],
+          [
+            0,
+            10,
+            0
+          ],
+          [
+            0,
+            2,
+            8
+          ]
+        ],
+        "correct": 28,
+        "falseSave": 0,
+        "saveHit": 10
+      }
+    },
+    "changes": {
+      "period": 1,
+      "date": 1,
+      "time": 1,
+      "review": 2
+    },
+    "n": 30
+  },
+  {
+    "name": "prior",
+    "scores": {
+      "rule": {
+        "matrix": [
+          [
+            15,
+            0,
+            5
+          ],
+          [
+            0,
+            4,
+            16
+          ],
+          [
+            1,
+            0,
+            19
+          ]
+        ],
+        "correct": 38,
+        "falseSave": 1,
+        "saveHit": 15
+      },
+      "model": {
+        "matrix": [
+          [
+            14,
+            2,
+            4
+          ],
+          [
+            1,
+            16,
+            3
+          ],
+          [
+            6,
+            4,
+            10
+          ]
+        ],
+        "correct": 40,
+        "falseSave": 7,
+        "saveHit": 14
+      },
+      "agree": {
+        "matrix": [
+          [
+            11,
+            2,
+            7
+          ],
+          [
+            0,
+            16,
+            4
+          ],
+          [
+            0,
+            4,
+            16
+          ]
+        ],
+        "correct": 43,
+        "falseSave": 0,
+        "saveHit": 11
+      },
+      "v36": {
+        "matrix": [
+          [
+            14,
+            2,
+            4
+          ],
+          [
+            0,
+            16,
+            4
+          ],
+          [
+            0,
+            4,
+            16
+          ]
+        ],
+        "correct": 46,
+        "falseSave": 0,
+        "saveHit": 14
+      }
+    },
+    "changes": {
+      "review": 4,
+      "time": 1,
+      "date": 1,
+      "period": 1
+    },
+    "n": 60
+  },
+  {
+    "name": "fresh",
+    "scores": {
+      "rule": {
+        "matrix": [
+          [
+            8,
+            0,
+            7
+          ],
+          [
+            0,
+            4,
+            11
+          ],
+          [
+            4,
+            0,
+            11
+          ]
+        ],
+        "correct": 23,
+        "falseSave": 4,
+        "saveHit": 8
+      },
+      "model": {
+        "matrix": [
+          [
+            8,
+            1,
+            6
+          ],
+          [
+            0,
+            12,
+            3
+          ],
+          [
+            8,
+            0,
+            7
+          ]
+        ],
+        "correct": 27,
+        "falseSave": 8,
+        "saveHit": 8
+      },
+      "agree": {
+        "matrix": [
+          [
+            5,
+            1,
+            9
+          ],
+          [
+            0,
+            12,
+            3
+          ],
+          [
+            1,
+            0,
+            14
+          ]
+        ],
+        "correct": 31,
+        "falseSave": 1,
+        "saveHit": 5
+      },
+      "v36": {
+        "matrix": [
+          [
+            8,
+            1,
+            6
+          ],
+          [
+            0,
+            12,
+            3
+          ],
+          [
+            0,
+            0,
+            15
+          ]
+        ],
+        "correct": 35,
+        "falseSave": 0,
+        "saveHit": 8
+      }
+    },
+    "changes": {
+      "date": 2,
+      "title": 1,
+      "invalid_date": 1,
+      "invalid_time": 1,
+      "period": 1,
+      "review": 1,
+      "dates": 1
+    },
+    "n": 45
+  }
+]
