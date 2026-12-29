@@ -63,6 +63,13 @@ def build(path, token):
     speech = attach(app, owner)
     app.include_router(schedules.router)
     app.include_router(notifications.router)
+    @app.middleware("http")
+    async def fresh_assets(request, call_next):
+        response = await call_next(request)
+        if request.url.path.startswith("/static/"):
+            response.headers["Cache-Control"] = "no-store"
+        return response
+
     app.mount("/static", StaticFiles(directory="app/static"))
     return app
 
@@ -110,7 +117,7 @@ if __name__ == "__main__":
             while not instance.started:
                 await asyncio.sleep(.1)
             page = "speech-lab.html?standalone" if args.lab else "agenda.html"
-            webbrowser.open(f"http://127.0.0.1:{port}/static/{page}#local={key}")
+            webbrowser.open(f"http://127.0.0.1:{port}/static/{page}{'&' if args.lab else '?'}v=34#local={key}")
         if not args.test_dir:
             asyncio.create_task(launch())
         await instance.serve()
