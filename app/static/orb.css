@@ -1,0 +1,22 @@
+#voice{--power:0;background:none;border:0;color:#fff;text-align:center;width:min(640px,98vw);padding:22px;overflow:auto;max-height:97dvh;outline:none}
+#voice::backdrop{background:radial-gradient(ellipse at 50% 40%,#0c3137e8,#041317f5);backdrop-filter:blur(9px)}
+.orbFrame{width:min(214px,42vw,30vh);aspect-ratio:1;margin:47px auto 58px;animation:drift 4s ease-in-out infinite;position:relative}
+#globe{border-radius:50%;position:absolute;inset:0;overflow:hidden;isolation:isolate;transform:scale(calc(1 + var(--power)*.21));background:#087f86;box-shadow:0 0 32px #5fffd958,0 0 calc(64px + var(--power)*85px) #3ed6e67d;transition:transform 85ms linear}
+.ocean,.shine,.ocean:before,.ocean:after{position:absolute;inset:0;border-radius:50%}
+.ocean{inset:-20%;background:conic-gradient(from 60deg,#b9ffbd,#21d9ae,#064c71,#799af4,#10d8e8,#b9ffbd);animation:orbit 11s linear infinite}
+.ocean:before,.ocean:after{content:"";inset:19% 5% 18%;border:5px solid #cefff5aa;background:radial-gradient(ellipse at 60% 80%,#034657 5%,#0fcac57d 48%,#aeffca60);border-radius:37% 63% 30% 70%;filter:blur(5px);animation:orbit 7s linear infinite reverse}
+.ocean:after{inset:38% 5% 13%;border-color:#c0ffee;filter:blur(3px);background:linear-gradient(120deg,#78fcba90,#7779eb88);animation-duration:5s}
+.shine{background:radial-gradient(ellipse 35% 21% at 30% 17%,#fff9,transparent 75%),radial-gradient(circle at 40% 35%,transparent 42%,#03395c55 65%,#d1fff6b0 73%);box-shadow:inset 1px 2px 6px #dcffef,inset -7px -10px 20px #0131378c,inset 3px -3px 5px #a6ffe9}
+@keyframes drift{50%{transform:translateY(-13px)}}@keyframes orbit{to{transform:rotate(360deg)}}
+#voice[data-mode=thinking] .ocean{animation-duration:2s}
+#stage{font-size:13px;color:#90eecf;letter-spacing:1px;font-weight:600}
+#question{font-size:clamp(21px,4vw,29px);margin:10px 0;word-break:keep-all}
+#heard{font-size:16px;color:#d1e4e5;min-height:25px;white-space:pre-line}
+.voiceTools,#options{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:22px 0 14px}
+#options:empty{display:none}#voice button{color:white;background:#ffffff14;border:1px solid #ffffff42;border-radius:30px;padding:11px 23px}
+#voice button:hover{background:#ffffff2d}#voice #speak{background:#b9f8de;color:#0c4038}#tip{color:#a8c6c7;font-weight:400}
+#receipt{display:flex;align-items:center;gap:8px;position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:10;width:max-content;max-width:95vw;background:#0d4038;color:white;padding:10px 13px 10px 20px;border-radius:16px;box-shadow:0 6px 25px #1234}
+#receipt span{overflow-wrap:anywhere;max-height:110px;overflow:auto}#receipt button{color:#bafbdc;flex:none;padding:6px}#receipt button:hover{background:#245a50}
+#toast{bottom:105px}
+@media(max-width:700px){#mic{font-size:13px;white-space:nowrap}#receipt{font-size:13px}#voice{padding:12px}}
+@media(prefers-reduced-motion:reduce){.orbFrame,.ocean,.ocean:before,.ocean:after{animation:none}#globe{transform:none}}

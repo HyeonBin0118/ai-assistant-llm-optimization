@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dayline · V34 · 월간 일정 보드</title><link rel="stylesheet" href="agenda.css?v=34"><link rel="stylesheet" href="orb.css?v=34"></head>
+<body class="monthly">
+<header><div class="bar"><div class="logo"><svg width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#12675b"/><path d="M6 19L11 19 15 9 18 23 22 14 26 14" fill="none" stroke="#caff98" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>Dayline</div>
+<nav><button id="home"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4"/></svg>일정</button><button id="bells"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3zM10 20q2 3 4 0"/></svg>알림<i id="unread"></i></button><button id="trash"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/></svg>휴지통</button><a id="chat" href="index.html" hidden>AI 비서 ↗</a></nav>
+<div class="right"><span id="state" role="status">연결 중</span><button id="add" class="primary">＋ 일정 추가</button></div></div></header>
+<main><div class="heading"><div><small id="year"></small><h1 id="day"></h1></div><div class="tools"><div class="switch"><button id="monthly" aria-pressed="true">월간</button><button id="weekly" aria-pressed="false">주간</button></div><button id="today">오늘</button><button id="prev" aria-label="이전 달">‹</button><button id="next" aria-label="다음 달">›</button></div></div>
+
+<div class="panel compose"><form id="quick"><button type="button" id="mic" aria-pressed="false" title="음성 시작·정지 (Alt + M)" hidden>음성 입력</button>
+<input id="phrase" aria-label="빠른 일정 입력" maxlength="180" placeholder="내일 오후 3시 회의, 10분 전에 알려줘" autocomplete="off">
+<button class="primary">확인 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button></form>
+<div id="examples"><button>오늘 일정 있어?</button><button>내일 오후 3시 회의</button><button>다음 주 월요일 14:00 면접 연습</button></div>
+<div id="voiceStatus" role="status"></div><div id="hint" role="status"></div></div>
+<div class="layout"><section class="panel calendar"><div id="week"></div><div id="month" aria-label="월간 달력"></div></section>
+<section class="panel details"><div id="chosen"></div>
+<div class="row"><h2>일정 <span id="count"></span></h2><button id="filter" aria-pressed="false">완료 숨기기</button></div>
+<div id="list"></div><button id="more">＋ 이 날짜에 일정 추가</button></section>
+<aside><div class="hero"><small>다음 일정</small><h2 id="soon"></h2><p id="when"></p>
+<svg viewBox="0 0 400 160" preserveAspectRatio="none" aria-hidden="true">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#d5eee8"/><stop offset="1" stop-color="#ffe4ac"/></linearGradient><path id="tree" d="M0 0l-5 14h2l-5 10h4l-6 12h9v5h2v-5h9L4 24h4L3 14h2Z"/></defs>
+<path fill="url(#sky)" d="M0 0h400v160H0z"/><circle cx="303" cy="60" r="43" fill="#fff7cd"/>
+<path d="M200 32q6-3 10 3 3-7 10-7m9-10q4-2 7 2 2-5 7-5" stroke="#498782" stroke-width="2" fill="none"/>
+<path fill="#9ecfc3" d="M0 55L45 34 79 49 109 44 209 83 240 65 265 72 330 47 400 63V160H0"/>
+<path fill="#6ab7a9" d="M0 54Q39 51 104 79T218 94Q312 48 400 66V160H0"/>
+<path fill="#398e85" d="M0 79Q69 69 151 103T400 63V160H0"/>
+<path fill="#b3ded0" d="M0 104H400V160H0z"/><path stroke="#fdf4cf" stroke-width="3" d="M224 110h71m-125 10h80m-70 10h112m-62 12h36"/>
+<path fill="#1e7066" d="M0 72Q63 88 97 113L210 137 0 150M400 74L260 118 400 137"/>
+<path fill="#0f524e" d="M0 110Q54 115 105 132T216 160H0M400 98Q332 126 283 131T185 160H400"/>
+<g fill="#0f524e"><use href="#tree" transform="translate(5 29) scale(2.3)"/><use href="#tree" transform="translate(31 59) scale(1.6)"/><use href="#tree" transform="translate(51 48) scale(2)"/><use href="#tree" transform="translate(75 84) scale(1.1)"/><use href="#tree" transform="translate(97 94) scale(1)"/><use href="#tree" transform="translate(111 110) scale(0.7)"/><use href="#tree" transform="translate(300 102) scale(0.9)"/><use href="#tree" transform="translate(328 76) scale(1.3)"/><use href="#tree" transform="translate(345 87) scale(1)"/><use href="#tree" transform="translate(370 41) scale(2)"/><use href="#tree" transform="translate(396 56) scale(1.8)"/></g></svg></div>
+<div class="panel"><div class="row"><b>일정 완료율</b><strong id="ratio"></strong></div><progress id="progress" max="100"></progress><div id="summary"></div></div>
+<div class="panel"><div class="row"><b><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3zM10 20q2 3 4 0"/></svg> 최근 알림</b><button id="all">전체 보기 ›</button></div><div id="recent"></div></div>
+<div class="foot"><span>음성 입력　<kbd>Alt + M</kbd></span><a id="labLink" href="speech-lab.html" hidden>음성 평가 ↗</a></div></aside></div></main>
+<dialog id="editor"><form id="form"><h2 id="formTitle">일정 추가</h2><p id="previewNote" hidden>내용을 확인하고 저장하기를 눌러 주세요.</p><label>제목<input id="title" required maxlength="120" placeholder="예) 디자인 리뷰" autofocus></label>
+<div class="dates"><label>날짜<input id="date" required type="date"></label><label>시작 시간<input id="time" required type="time"></label></div>
+<label>앱 내 알림<select id="remind"><option value="">사전 알림 없음</option><option value="0">시작 시각</option><option value="10">10분 전</option><option value="30">30분 전</option><option value="60">1시간 전</option></select></label>
+<p>앱을 실행 중일 때 알림함에서 확인할 수 있어요. 시작 10분 후에도 미완료라면 다시 물어봐요.</p>
+<div class="error" role="alert" id="error"></div><div class="actions"><button type="button" id="remove" hidden>삭제</button><button type="button" id="close">닫기</button><button id="save" class="primary">저장하기</button></div></form></dialog>
+<dialog id="bin"><div class="row"><h2>휴지통</h2><button id="binClose">닫기</button></div>
+<p>복원한 일정은 미완료 상태가 됩니다.</p><div id="deleted"></div><div class="error" role="alert" id="binError"></div></dialog>
+<dialog id="inbox"><div class="row"><h2>알림함</h2><button id="done">닫기</button></div><div id="messages"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<dialog id="voice" aria-labelledby="question">
+<div class="orbFrame"><div id="globe"><div class="ocean"></div><div class="shine"></div></div></div>
+<div id="stage"></div><h2 id="question" aria-live="polite"></h2><p id="heard"></p>
+<div id="options"></div>
+<div class="voiceTools"><button id="abortVoice">취소</button><button id="speak" disabled>준비 중</button></div>
+<small id="tip"></small>
+</dialog>
+<div id="receipt" hidden role="status"><span></span><button id="revert">실행 취소</button><button id="dismissVoice" aria-label="저장 안내 닫기">×</button></div>
+<script src="agenda-parse.js?v=34"></script><script src="agenda.js?v=34"></script><script src="voice-plan.js?v=34"></script><script src="agenda-voice.js?v=34"></script></body></html>
