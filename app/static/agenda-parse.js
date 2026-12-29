@@ -8,7 +8,7 @@ function parseAgenda(input, now=new Date()) {
   if(/취소|삭제|지워|바꿔|말고|하지\s*마|안\s*해|없어|빼줘|수정(?!하기)/.test(text))
     return ask('변경할 일정은 시간표의 수정 버튼을 눌러 주세요.')
   if(/^올해\s*(오전|오후|저녁|아침|\d+시)/.test(text))return ask('정확한 날짜를 확인해 주세요. 오늘, 내일, 모레 중 언제인가요?')
-  const day=text.match(/^(오늘|내일|모레|다음\s*주\s*[월화수목금토일]요일|[월화수목금토일]요일|(\d{1,2})월\s*(\d{1,2})일)(?:에)?\s*/)
+  const day=text.match(/^(오늘|내일|모레|(?:이번|다음)\s*주\s*[월화수목금토일]요일|[월화수목금토일]요일|(\d{1,2})월\s*(\d{1,2})일)(?:에)?\s*/)
   if(!day)return ask('날짜부터 적어 주세요. 예) 내일 오후 3시 면접 연습')
   const date=new Date(now)
   date.setHours(0,0,0,0)
@@ -20,9 +20,9 @@ function parseAgenda(input, now=new Date()) {
   }else if(day[1].endsWith('요일')){
     const target='월화수목금토일'.indexOf(day[1].at(-3))
     const delta=target-(date.getDay()+6)%7
-    date.setDate(date.getDate()+(day[1].startsWith('다음')?7+delta:(delta+7)%7))
+    date.setDate(date.getDate()+(day[1].startsWith('다음')?7+delta:day[1].startsWith("이번")?delta:(delta+7)%7))
   }else date.setDate(date.getDate()+['오늘','내일','모레'].indexOf(day[1]))
-  let tail=text.slice(day[0].length)
+  let tail=text.slice(day[0].length).replace(/^(오전|오후|아침|저녁)\s*(열두|열한|열|아홉|여덟|일곱|여섯|다섯|네|세|두|한)\s*시/,(_,period,n)=>period+' '+('한 두 세 네 다섯 여섯 일곱 여덟 아홉 열 열한 열두'.split(' ').indexOf(n)+1)+'시')
   if(/[?？]$|(?:보여\s*줘|조회|있나요|있나|뭐야|뭐\s*있어|있니|있을까|일정\s*알려줘)$/.test(tail))
     return {action:'query',date}
   if(/^(일정|약속|회의)\s*있어(?:요)?$/.test(tail))

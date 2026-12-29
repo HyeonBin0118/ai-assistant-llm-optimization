@@ -51,6 +51,7 @@ function weekRange(day){
 function choose(d){
   selected=d
   if(loadedKey!==weekRange(d)){
+    loadedKey=''
     rows=[]
     $('list').textContent='일정을 불러오는 중…'
     return refresh()
@@ -59,7 +60,7 @@ function choose(d){
 }
 function render(){
   const key=dateKey(selected), now=new Date()
-  $('year').textContent=selected.getFullYear()+'년　 /　 '+(key===dateKey(now)?'오늘':'일정 보드')
+  $('year').textContent=selected.getFullYear()+'년'+(key===dateKey(now)?' · 오늘':'')
   $('day').textContent=dateLabel(selected)+' '+weekdays[selected.getDay()]+'요일'
   $('week').replaceChildren()
   const dates = new Set(rows.map(r=>dateKey(r.start)))

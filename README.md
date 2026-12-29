@@ -1,5 +1,11 @@
 # AI 개인 비서 서비스의 LLM 호출 최적화 및 성능 검증
 
+## Dayline · V33 음성 일정 보드
+
+[실행 방법과 로컬 검증 결과](docs/dayline/V33.md)
+
+![V33 테스트 일정 화면](docs/dayline/board33.png)
+
 ## Dayline · V32 한국어 음성 평가
 
 [같은 음성으로 두 설정 비교하기](docs/dayline/V32.md)
