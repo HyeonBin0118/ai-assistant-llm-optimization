@@ -3,6 +3,7 @@
 async function setupVoice(){
   const mic=$('mic'), field=$('phrase'), feedback=$('voiceStatus')
   if(!local)return
+  $('labLink').hidden=false
   mic.hidden=false
   let recording=null, stream=null, timeout, busy=false, cancelled=false
   const label=s=>{mic.textContent=s}

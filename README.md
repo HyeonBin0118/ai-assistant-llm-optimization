@@ -1,5 +1,13 @@
 # AI 개인 비서 서비스의 LLM 호출 최적화 및 성능 검증
 
+## Dayline · V30 한국어 음성 평가
+
+[사용법과 측정 기준](docs/dayline/V30.md) · [합성 음성으로 검증한 화면](docs/dayline/labDone30.png)
+
+로컬에서 Start-V30.cmd를 실행하고 10문장을 읽으면 전사 원문, 정규화한 문자 오류율, 처리 시간, 실제 추론 장치를 JSON으로 내려받을 수 있다. 평가 단독 모드는 일정 DB를 열지 않는다.
+
+![Dayline 음성 평가 화면](docs/dayline/labStart30.png)
+
 ## Dayline · V29 로컬 음성 입력과 일정 보드
 
 [V28·29 CPU / GPU 비교](docs/dayline/V29.md) · [V27 음성 실험과 실행법](docs/dayline/V27.md) · [V26 주간 조회 비교](docs/dayline/V26.md) · [모바일 화면](docs/dayline/mobile27.png) · [V25 기록](docs/dayline/README.md)

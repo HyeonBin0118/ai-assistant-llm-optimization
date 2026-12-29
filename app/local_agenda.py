@@ -9,6 +9,7 @@ import webbrowser
 
 import uvicorn
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.security import OAuth2PasswordBearer
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -66,15 +67,40 @@ def build(path, token):
     return app
 
 
+def build_lab(token):
+    """Run the evaluation without opening the personal database or scheduling jobs."""
+    from app.speech import attach
+    bearer = OAuth2PasswordBearer(tokenUrl="/unused")
+
+    def owner(value=Depends(bearer)):
+        if not secrets.compare_digest(value.encode(), token.encode()):
+            raise HTTPException(401)
+
+    @asynccontextmanager
+    async def lifespan(app):
+        try:
+            yield
+        finally:
+            await session.stop()
+
+    server = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+    server.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1"])
+    session = attach(server, owner)
+    server.mount("/static", StaticFiles(directory="app/static"))
+    return server
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--test-dir", type=Path)
+    parser.add_argument("--lab", action="store_true", default=os.getenv("DAYLINE_LAB") == "1")
     args = parser.parse_args()
     folder = args.test_dir or Path.home() / ".dayline"
-    folder.mkdir(parents=True, exist_ok=True)
+    if args.test_dir or not args.lab:
+        folder.mkdir(parents=True, exist_ok=True)
     key = secrets.token_urlsafe()
-    server = build(folder / "agenda.sqlite3", key)
-    port = 18726 if args.test_dir else 18725
+    server = build_lab(key) if args.lab else build(folder / "agenda.sqlite3", key)
+    port = 18726 if args.test_dir else (18730 if args.lab else 18725)
     if args.test_dir:
         (folder / "session").write_text(key, encoding="ascii")
 
@@ -83,7 +109,8 @@ if __name__ == "__main__":
         async def launch():
             while not instance.started:
                 await asyncio.sleep(.1)
-            webbrowser.open(f"http://127.0.0.1:{port}/static/agenda.html#local={key}")
+            page = "speech-lab.html?standalone" if args.lab else "agenda.html"
+            webbrowser.open(f"http://127.0.0.1:{port}/static/{page}#local={key}")
         if not args.test_dir:
             asyncio.create_task(launch())
         await instance.serve()
