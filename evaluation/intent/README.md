@@ -11,7 +11,7 @@ python evaluation/intent/evaluate.py
 ```
 
 - [cases.csv](cases.csv)에 정답을 먼저 고정했다. intent는 기대 경로, category는 분석용 주제, ambiguous는 문맥 의존성이 크다고 표시한 문장이다.
-- [evaluate.py](evaluate.py)는 [V2 원본](https://github.com/HyeonBin0118/ai-personal-assistant/blob/f451cedf3f5abd595adbbf59a8fa69ffd29aabe4/app/services/rag_service.py)과 [V3 원본](https://github.com/HyeonBin0118/ai-personal-assistant/blob/c89646f09554db7509a18a5d37377e5f4f3f2ca7/app/services/rag_service.py)의 분류 함수와 필요한 상수를 복사해 함수 이름만 구분했다. 최초 실행 결과를 실제 원본 함수와 별도로 대조했고 600개 예측이 일치했다. 이후 앱을 변경해도 이 두 기준 버전은 바뀌지 않는다.
+- [evaluate.py](evaluate.py)는 [V2 원본](https://github.com/HyeonBin0118/ai-assistant-llm-optimization/blob/f451cedf3f5abd595adbbf59a8fa69ffd29aabe4/app/services/rag_service.py)과 [V3 원본](https://github.com/HyeonBin0118/ai-assistant-llm-optimization/blob/c89646f09554db7509a18a5d37377e5f4f3f2ca7/app/services/rag_service.py)의 분류 함수와 필요한 상수를 복사해 함수 이름만 구분했다. 최초 실행 결과를 실제 원본 함수와 별도로 대조했고 600개 예측이 일치했다. 이후 앱을 변경해도 이 두 기준 버전은 바뀌지 않는다.
 - 실행 시 점수와 시간을 출력하고 [errors.csv](errors.csv)를 다시 쓴다. 어느 한 버전이라도 틀린 138개 문장에 두 버전의 예측을 함께 담았다. 두 버전이 모두 맞힌 162개는 생략했다.
 
 ## 무엇을 측정했나
@@ -63,3 +63,29 @@ V3가 기존 오류 44개를 고쳤고, 8개는 새로 틀렸으며 86개는 두
 Windows, Python 3.11.4에서 문장당 중앙 측정값은 V2 1.045µs, V3 1.966µs였다. 매 회 같은 순서로 섞은 300문장을 버전별로 10회씩 처리하고 선실행 버전을 번갈아 바꿨다. 준비 4회 후 30회의 문장당 평균 시간 중 중앙값을 보고했다. 장비와 백그라운드 작업에 따라 시간은 달라진다.
 
 DB, 네트워크, GPT, 임베딩을 호출하지 않았다. 이 수치로 API 응답 속도, 비용, 정보 추출 정확도나 실제 서비스 완료율을 판단할 수 없다.
+
+## V4 실험 · 확실한 입력만 자동 분류
+
+V4는 [명시적인 기록·조회 패턴](../../app/services/hybrid_intent.py)이 있는 입력부터 처리한다. 규칙으로 결정하지 못하면 GPT-4o-mini에 의도 분류를 한 번 요청하도록 설계했다. 이 실험은 GPT 호출 직전까지만 측정했다.
+
+| 자료 | V2 정답 | V3 정답 | V4 규칙 처리 | 규칙 정답 | GPT 판단 대기 | 즉시 재확인 |
+|---|---:|---:|---:|---:|---:|---:|
+| 기존 300개 | 170 | 206 | 147 | 146 | 152 | 1 |
+| [추가 60개](holdout.csv) | 41 | 43 | 35 | 35 | 25 | 0 |
+
+기존 300개는 규칙 설계에 참고한 자료다. 그중 030번 ‘아침 9시 알바 까먹지 않게 미리 알려줘’를 조회로 잘못 처리했다. 추가 60개는 규칙 작성 뒤 같은 작성자가 만든 예문으로 저장 36개, 조회 24개다. 실제 사용자 분포를 대표하지 않는다.
+
+추가 예문에서 규칙 처리율은 35/60(58.33%)이다. 35개 중 오류가 없었지만 보류 25개는 미평가 상태다. 전체 정확도와 실비 절감률은 아직 모른다. 이 단계가 생략돼도 정보 추출, 임베딩, 답변 생성 비용은 발생할 수 있다.
+
+저장소 루트에서 다음 명령으로 재현한다.
+
+```sh
+python -m evaluation.intent.hybrid_eval
+python -m unittest discover -s tests -p test_hybrid_intent.py
+```
+
+첫 명령은 표준 라이브러리만 필요하다. 두 번째는 프로젝트의 openai 패키지를 사용하며 모델 응답은 모의 객체로 대체한다. 둘 다 네트워크를 호출하지 않는다.
+
+### 서버 적용
+
+기본값은 HYBRID_INTENT=false로 기존 V2를 유지한다. V3는 별도 실험 버전이다. HYBRID_INTENT=true로 서버를 시작하면 V4가 적용된다. 유효한 API 키와 MOCK_LLM=false 설정에서는 모호한 요청이 외부로 전달되어 비용이 발생할 수 있다. 키가 없거나 모의 모드이면 보류 요청은 사용자에게 다시 묻는다. 모델이 판단을 거부하거나 잘못된 형식으로 답하거나 호출에 실패하면 등록과 검색 전에 422를 반환한다. 부하 측정 시 재확인과 서버 오류를 구분해야 한다.

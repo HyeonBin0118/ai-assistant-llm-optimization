@@ -4,6 +4,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.config import settings
+from app.services.hybrid_intent import resolve
+from app.services.rag_service import client as rag_client
 from app.core.deps import get_db, get_current_user
 from app.schemas.input import InputRequest, InputResponse
 from app.services.llm_classifier import classify
@@ -36,7 +39,15 @@ def create_input(
     current_user: User = Depends(get_current_user),
 ):
     # 1. 의도 분류 (저장 vs 질문)
-    intent = classify_intent(payload.text)
+    if settings.hybrid_intent:
+        intent = resolve(payload.text, None if settings.mock_llm else rag_client)
+        if intent == "clarify":
+            raise HTTPException(
+                status_code=422,
+                detail="저장할 내용인지 조회할 내용인지 명확히 적어 주세요. 기록은 변경되지 않았습니다.",
+            )
+    else:
+        intent = classify_intent(payload.text)
 
     # 2. 질문이면 RAG 파이프라인
     if intent == "query":

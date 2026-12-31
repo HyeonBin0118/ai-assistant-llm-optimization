@@ -1,4 +1,8 @@
-# ai-personal-assistant
+# AI 개인 비서 서비스의 LLM 호출 최적화 및 성능 검증
+
+[저장·조회 분류 실험과 재현 방법](evaluation/intent/README.md) · [V4 실행 코드](app/services/hybrid_intent.py)
+
+외부 모델을 얼마나 자주 호출해야 정확한 서비스를 제공할 수 있을까? HTTP 요청 성공률과 의도 분류 정확도를 별도로 측정한다. V4는 명확한 입력을 규칙으로 분류하고 나머지만 모델에 맡긴다. 기본 설정은 기존 키워드 방식이며 V4 실험에서는 모델 호출 전까지 평가했다.
 
 자연어로 일상을 입력하면 일정·지출·투두로 분류해 계정별로 저장하고, 백그라운드 스케줄러가 알림을 관리하는 개인 비서 SaaS 서버. pgvector 기반 RAG 파이프라인으로 저장된 개인 데이터에 대한 자연어 질의응답 기능을 제공한다.
 
@@ -99,18 +103,14 @@ PostgreSQL (pgvector)
 
 ### Phase 7~9: RAG 파이프라인 추가 및 최적화
 
-![RAG Pipeline Comparison](loadtest/results/comparison_rag.png)
+[변경 전 Locust 원본](loadtest/results/rag/requests.csv) · [변경 후 Locust 원본](loadtest/results/rag_optimized/requests.csv)
 
-| 버전 | 설명 | /input p50 | /input p95 | RPS | 에러율 |
-|---|---|---|---|---|---|
-| no_cache | 기준선 | 1,500ms | 2,800ms | 16.9 | 2.2% |
-| RAG + LLM 의도분류 | RAG 추가, LLM 2회 호출 | 2,800ms | 5,100ms | 14.5 | **22.9%** |
-| **RAG + 키워드 의도분류** | **LLM 호출 최적화** | **2,100ms** | **3,600ms** | **17.6** | **1.9%** |
+| 의도 분류 | /input p50 | /input p95 | 전체 RPS | 전체 실패 | /input 실패 |
+|---|---:|---:|---:|---:|---:|
+| LLM | 2.8초 | 5.1초 | 12.82 | 440/3850 | 440/1880 |
+| 키워드 | 2.1초 | 3.6초 | 15.01 | 42/4505 | 42/2240 |
 
-**개선 과정:**
-- RAG 추가 시 의도 분류를 LLM으로 처리 → 요청마다 LLM 2회 호출 → OpenAI RPD 한도 초과 → 에러율 22.9%
-- 의도 분류를 키워드 기반으로 교체 (200ms → 1ms, LLM 호출 절감) → 에러율 1.9%로 급감, RPS 회복
-- 설계 원칙: LLM이 잘하는 일(복잡한 분류, 자연어 생성)은 LLM에, 단순 패턴 매칭은 코드로 처리
+이전 그래프와 계획서의 수치를 원본 CSV 기준으로 다시 집계했다. 변경 후 HTTP 500 오류는 388건에서 0건으로 감소했다. 외부 API 한도 초과는 추정 원인이다. 잘못된 경로로 처리돼도 HTTP 성공으로 집계될 수 있어 기능 정확도는 별도로 평가한다.
 
 ### 한계 및 개선 여지
 
@@ -150,7 +150,7 @@ docker compose up --build -d
 ```bash
 set DATABASE_URL=postgresql://postgres:postgres@localhost:5432/ai_assistant
 alembic upgrade head
-docker exec -it ai-personal-assistant-db-1 psql -U postgres -d ai_assistant -c "CREATE EXTENSION IF NOT EXISTS vector;"
+docker compose exec db psql -U postgres -d ai_assistant -c "CREATE EXTENSION IF NOT EXISTS vector;"
 ```
 
 ### 부하 테스트
@@ -160,10 +160,10 @@ docker exec -it ai-personal-assistant-db-1 psql -U postgres -d ai_assistant -c "
 docker compose down -v
 docker compose up -d db redis
 alembic upgrade head
-docker exec -it ai-personal-assistant-db-1 psql -U postgres -d ai_assistant -c "CREATE EXTENSION IF NOT EXISTS vector;"
+docker compose exec db psql -U postgres -d ai_assistant -c "CREATE EXTENSION IF NOT EXISTS vector;"
 docker compose up --build -d
-docker exec -it ai-personal-assistant-redis-1 redis-cli flushall
-docker exec -it ai-personal-assistant-redis-1 redis-cli config resetstat
+docker compose exec redis redis-cli flushall
+docker compose exec redis redis-cli config resetstat
 cd loadtest && python create_test_users.py && cd ..
 ```
 
